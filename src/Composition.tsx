@@ -1,5 +1,5 @@
 import React from "react";
-import { FloatingHead } from "./Character";
+import { MasCharacter, MasHead } from "./Character";
 import {
   AbsoluteFill,
   Audio,
@@ -252,7 +252,7 @@ function TopBar({ step, label, start }: { step: string; label: string; start: nu
     <div style={{ padding: "48px 52px 0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <FloatingHead mood="happy" size={0.16} enter={start} />
+          <MasHead mood="happy" size={0.28} enter={start} />
           <div
             style={{
               background: "#FF5CA8",
@@ -403,7 +403,7 @@ function SceneShell({ start, end, children }: { start: number; end: number; chil
 }
 
 // ---------------------------------------------------------------------------
-// Scene 1 — Hook: kepala melayang kaget, headline kinetic per kata, stamp WAITING LIST
+// Scene 1 — Hook: karakter kaget, headline kinetic per kata, stamp WAITING LIST
 // menghantam dengan overshoot + ring mengembang, lalu solusi.
 function Scene1() {
   const frame = useCurrentFrame();
@@ -429,7 +429,8 @@ function Scene1() {
     <SceneShell start={0} end={210}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px" }}>
         <Rise frame={frame} start={0} delay={5}>
-          <FloatingHead mood="shock" size={0.72} enter={5} />
+          {/* Gambar 3D: shrug (muka kaget, mulut terbuka) untuk hook "SUSAH DAFTAR?" */}
+          <MasCharacter mood="shock" pose="shrug" size={0.42} enter={5} />
         </Rise>
         <div style={{ color: "#fff", fontSize: 96, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>
           <div>
@@ -716,7 +717,14 @@ function Scene4() {
                   opacity: interpolate(okP, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
                 }}
               >
-                <FloatingHead mood="shock" size={0.62} reliefT={reliefT} enter={660 + goBackAt} />
+                {/* Gambar 3D: shrug (bingung) saat error -> thumbsup (lega) saat sukses */}
+                <MasCharacter
+                  mood="shock"
+                  pose={reliefT < 0.5 ? "shrug" : "thumbsup"}
+                  size={0.3}
+                  reliefT={reliefT}
+                  enter={660 + goBackAt}
+                />
                 <div style={{ background: "#1A9E54", color: "#fff", fontSize: 58, fontWeight: 900, padding: "26px 48px", borderRadius: 999, marginTop: 10, boxShadow: "0 16px 40px rgba(26,158,84,0.5)" }}>
                   ✓ Berhasil masuk!
                 </div>
@@ -847,7 +855,7 @@ function Scene5() {
   );
 }
 
-// Scene 6 — Outro: fallback UC Browser + CTA + kode besar + kepala melayang.
+// Scene 6 — Outro: fallback UC Browser + CTA + kode besar + karakter menunjuk.
 function Scene6() {
   const frame = useCurrentFrame();
   const code = "L3LAXJ";
@@ -860,7 +868,7 @@ function Scene6() {
       <Confetti start={1200} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px" }}>
         <Rise frame={frame} start={1200} delay={5}>
-          <FloatingHead mood="happy" size={0.55} enter={1205} />
+          <MasCharacter mood="happy" pose="point" size={0.28} enter={1205} />
         </Rise>
         <Rise frame={frame} start={1200} delay={25}>
           <div style={{ background: "rgba(255,255,255,0.14)", border: "3px solid rgba(255,255,255,0.35)", borderRadius: 28, padding: "22px 36px", marginTop: 16 }}>
