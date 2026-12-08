@@ -23,23 +23,29 @@ export const CharacterSheet: React.FC = () => {
       }}
     >
       <div style={{ fontSize: 64, fontWeight: 900, color: "#111111", letterSpacing: 1 }}>
-        KARAKTER v4 — VERSI MAS
+        KARAKTER v5 — VERSI MAS
       </div>
       <div style={{ fontSize: 34, fontWeight: 700, color: "#E86A1C", marginTop: 14 }}>
         ala Tinton • lebih ganteng • jelas cowok
       </div>
 
-      <div style={{ display: "flex", gap: 40, marginTop: 60 }}>
+      <div style={{ display: "flex", gap: 30, marginTop: 60 }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <MasCharacter mood="happy" pose="stand" size={0.62} enter={0} />
-          <div style={{ fontSize: 36, fontWeight: 900, color: "#111111", marginTop: 24 }}>
+          <MasCharacter mood="happy" pose="stand" size={0.4} enter={0} />
+          <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
             BERDIRI — SENYUM
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <MasCharacter mood="happy" pose="wave" size={0.62} enter={0} />
-          <div style={{ fontSize: 36, fontWeight: 900, color: "#111111", marginTop: 24 }}>
+          <MasCharacter mood="happy" pose="wave" size={0.4} enter={0} />
+          <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
             LAMBAIAN — &quot;HAI&quot;
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <MasCharacter mood="shock" pose="crossed" size={0.4} enter={0} />
+          <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
+            SKEPTIS — CROSS
           </div>
         </div>
       </div>
