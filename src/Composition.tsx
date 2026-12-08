@@ -1,10 +1,12 @@
 import React from "react";
 import { MasCharacter, MasHead } from "./Character";
+import { EZ, evalCamChain, Row, Trans, type CamMove } from "./mograph_kit";
 import {
   AbsoluteFill,
   Audio,
   Composition,
-  Easing,
+  continueRender,
+  delayRender,
   interpolate,
   spring,
   staticFile,
@@ -13,7 +15,10 @@ import {
 } from "remotion";
 
 const FPS = 30;
-const DUR = 1560; // 52s (voiceover 49.36s + tail)
+const DUR = 1560;
+
+// Headline condensed: Anton (di-bundle di public/fonts, fallback sans tebal).
+const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif"; // 52s (voiceover 49.36s + tail)
 
 const SCENES = [
   { start: 0, end: 210 },
@@ -43,12 +48,45 @@ const KEYWORDS: Record<number, string[]> = {
   5: ["Browser,", "muse.ai"],
 };
 
-// --- Easing ala GSAP (ditiru dengan kurva bezier / spring Remotion) ---
-const easePower3Out = Easing.bezier(0.16, 1, 0.3, 1); // power3.out
-const easePower3In = Easing.bezier(0.7, 0, 0.84, 0); // power3.in
-const easePower3InOut = Easing.bezier(0.65, 0, 0.35, 1); // power3.inOut
+// ---------------------------------------------------------------------------
+// SISTEM GERAK — Kinetic Mograph Master (Additive Keyframe Overlapping).
+//
+// Kamera estafet (evalCamChain): 21 gerakan kamera beruntun di seluruh
+// 1560 frame. Setiap gerakan berikutnya mulai di 67%–73% progres gerakan
+// sebelumnya (overlap 24–33 frame), jadi kecepatan total V = sum(V_i)
+// TIDAK PERNAH jatuh ke nol — tidak ada jeda mati seperti Project 21.
+// Belokan arah membentuk inertia arc, bukan sudut patah 90°.
+// Kurva standar EZ (amTail / amMid / amSym / amSmooth) — tanpa easing
+// generik lagi. Gerakan saling meniadakan sebagian (dx/dy/ds/dr bolak-balik)
+// sehingga kamera tidak pernah lari jauh dari pusat (maks ±46px, skala
+// akhir 1.07, rotasi akhir +1.9°).
+// ---------------------------------------------------------------------------
+const CAM_MOVES: CamMove[] = [
+  { s: 0, e: 100, dx: -46, dy: 22, ds: 0.03, dr: -0.9, ez: EZ.amTail },
+  { s: 67, e: 167, dx: 38, dy: -26, ds: 0.022, dr: 1.3, ez: EZ.amMid },
+  { s: 134, e: 234, dx: -30, dy: 18, ds: -0.02, dr: -0.7, ez: EZ.amSym },
+  { s: 201, e: 301, dx: 42, dy: -20, ds: 0.028, dr: 1.0, ez: EZ.amMid },
+  { s: 268, e: 368, dx: -34, dy: 24, ds: -0.024, dr: -1.1, ez: EZ.amSym },
+  { s: 335, e: 435, dx: 28, dy: -16, ds: 0.02, dr: 0.8, ez: EZ.amSmooth },
+  { s: 402, e: 502, dx: -40, dy: 20, ds: -0.018, dr: -0.9, ez: EZ.amMid },
+  { s: 469, e: 569, dx: 36, dy: -22, ds: 0.024, dr: 1.2, ez: EZ.amSym },
+  { s: 536, e: 636, dx: -26, dy: 14, ds: -0.02, dr: -0.6, ez: EZ.amSmooth },
+  { s: 603, e: 703, dx: 44, dy: -18, ds: 0.028, dr: 1.0, ez: EZ.amMid },
+  { s: 670, e: 770, dx: -32, dy: 20, ds: -0.022, dr: -1.0, ez: EZ.amSym },
+  { s: 737, e: 837, dx: 30, dy: -16, ds: 0.02, dr: 0.7, ez: EZ.amSmooth },
+  { s: 804, e: 904, dx: -42, dy: 22, ds: -0.016, dr: -0.9, ez: EZ.amMid },
+  { s: 871, e: 971, dx: 38, dy: -24, ds: 0.022, dr: 1.1, ez: EZ.amSym },
+  { s: 938, e: 1058, dx: -30, dy: 18, ds: -0.018, dr: -0.7, ez: EZ.amSmooth },
+  { s: 1025, e: 1145, dx: 34, dy: -20, ds: 0.02, dr: 0.9, ez: EZ.amMid },
+  { s: 1112, e: 1212, dx: -36, dy: 16, ds: -0.016, dr: -1.0, ez: EZ.amSym },
+  { s: 1185, e: 1305, dx: 40, dy: -22, ds: 0.022, dr: 1.2, ez: EZ.amMid },
+  { s: 1268, e: 1388, dx: -32, dy: 20, ds: -0.018, dr: -0.8, ez: EZ.amSym },
+  { s: 1355, e: 1475, dx: 28, dy: -18, ds: 0.02, dr: 0.9, ez: EZ.amSmooth },
+  { s: 1442, e: 1560, dx: -24, dy: 14, ds: -0.014, dr: -0.6, ez: EZ.amMid },
+];
 
-// Spring dengan overshoot (pengganti back.out / elastic).
+// Spring dengan overshoot (pop organik — playbook mengizinkan spring untuk
+// pop/overshoot; yang diganti ke kurva EZ adalah semua easing bezier).
 function backSpring(frame: number, delay = 0) {
   return spring({
     frame: frame - delay,
@@ -64,65 +102,64 @@ function elasticSpring(frame: number, delay = 0) {
   });
 }
 
-// Whip transition + slow camera push-in per scene.
-// Masuk: melesat dari kanan dengan power3.out + sedikit rotasi.
-// Keluar: melesat ke kiri dengan momentum (power3.in).
-// Sepanjang scene: kamera slow push-in 1.00 -> 1.06.
-function sceneTransform(frame: number, start: number, end: number) {
+// ---------------------------------------------------------------------------
+// Transisi antar scene — komponen Trans dari mograph_kit (overlap 8 frame).
+// Scene lama TETAP opaque (opacity = inP, bukan inP*(1-outP)) + blur & scale
+// saat keluar, scene baru fade-in dari blur di atasnya: ANTI black flash.
+// Whip masuk/keluar pakai kurva EZ.whip (14 frame). Push-in per scene
+// dihapus — digantikan kamera estafet global (tidak ada V = 0).
+// ---------------------------------------------------------------------------
+const TRANS_OVERLAP = 8;
+
+function SceneShell({ start, end, children }: { start: number; end: number; children: React.ReactNode }) {
+  const frame = useCurrentFrame();
+  // Scene baru mulai 8 frame SEBELUM scene lama selesai (tumpang tindih).
+  // Scene pertama tidak punya pre-roll (mulai di frame 0).
+  const preroll = start === 0 ? 0 : TRANS_OVERLAP;
+  const f = frame - (start - preroll);
+  const dur = end - start;
   const enterX = interpolate(frame, [start, start + 14], [260, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3Out,
+    easing: EZ.whip,
   });
   const enterRot = interpolate(frame, [start, start + 14], [2.5, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3Out,
+    easing: EZ.whip,
   });
   const exitX = interpolate(frame, [end - 14, end], [0, -260], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3In,
+    easing: EZ.whip,
   });
   const exitRot = interpolate(frame, [end - 14, end], [0, -2.5], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3In,
+    easing: EZ.whip,
   });
-  const push = interpolate(frame, [start, end], [1, 1.06], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: easePower3InOut,
-  });
-  const opacity = interpolate(frame, [start, start + 8, end - 8, end], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  return {
-    transform: `translateX(${enterX + exitX}px) rotate(${enterRot + exitRot}deg) scale(${push})`,
-    opacity,
-  };
+  return (
+    <Trans f={f} dur={dur} overlap={TRANS_OVERLAP}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateX(${enterX + exitX}px) rotate(${enterRot + exitRot}deg)`, display: "flex", flexDirection: "column" }}>
+        {children}
+      </div>
+    </Trans>
+  );
 }
 
 // ---------------------------------------------------------------------------
-// Background grid ala Claude Code + Remotion: grid blueprint yang bergerak
-// pelan (drift), gradient hidup, orbs melayang, partikel naik, vignette.
-// Dirender SEKALI di root supaya grid-nya kontinu antar scene (tidak ikut
-// terpotong whip transition).
+// Background PERSISTEN satu saja (gaya Wildan): deep navy blueprint #0A1E3A
+// dengan grid samar biru muda (~48px). Grid drift pelan + glow navy lembut +
+// partikel — dirender SEKALI di root, DI LUAR wrapper kamera, jadi jembatan
+// (bridge) yang kontinu antar scene dan tidak pernah berhenti bergerak.
 // ---------------------------------------------------------------------------
 function GridBackground() {
   const frame = useCurrentFrame();
-  const driftX = (frame * 0.45) % 76;
-  const driftY = (frame * 0.28) % 76;
+  const driftX = (frame * 0.45) % 48;
+  const driftY = (frame * 0.28) % 48;
   const breathe = (Math.sin(frame / 55) + 1) / 2;
   const glowX = 540 + Math.sin(frame / 90) * 220;
   const glowY = 700 + Math.cos(frame / 110) * 320;
-  const orbs = [
-    { x: 120, y: 260, r: 300, c: "#FF5CA8", s: 1 },
-    { x: 820, y: 700, r: 340, c: "#4DD8FF", s: 1.4 },
-    { x: 200, y: 1400, r: 320, c: "#7C5CFF", s: 0.8 },
-    { x: 850, y: 1650, r: 280, c: "#FFD166", s: 1.1 },
-  ];
   const dots = Array.from({ length: 30 }, (_, i) => ({
     x: (i * 173 + 60) % 1020,
     size: 6 + ((i * 7) % 14),
@@ -130,15 +167,15 @@ function GridBackground() {
     phase: i * 137,
   }));
   return (
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, #0B1026 0%, #16205C 55%, #241A5E 100%)" }}>
-      {/* gradient hidup */}
+    <AbsoluteFill style={{ background: "#0A1E3A" }}>
+      {/* glow navy lembut yang bergerak pelan */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(200deg, rgba(124,92,255,0.55) 0%, rgba(255,92,168,0.25) 45%, rgba(77,216,255,0.3) 100%)",
-          opacity: 0.35 + breathe * 0.45,
+            "radial-gradient(ellipse at 30% 20%, rgba(37,86,196,0.30) 0%, rgba(10,30,58,0) 55%), radial-gradient(ellipse at 75% 80%, rgba(29,78,216,0.22) 0%, rgba(10,30,58,0) 50%)",
+          opacity: 0.6 + breathe * 0.4,
         }}
       />
       {/* glow yang bergerak pelan mengikuti Lissajous */}
@@ -150,52 +187,31 @@ function GridBackground() {
           width: 520,
           height: 520,
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(77,216,255,0.22) 0%, rgba(77,216,255,0) 70%)",
+          background: "radial-gradient(circle, rgba(59,110,220,0.26) 0%, rgba(59,110,220,0) 70%)",
         }}
       />
-      {/* grid halus bergerak (drift) */}
+      {/* grid blueprint 48px bergerak (drift) */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)",
-          backgroundSize: "76px 76px",
+            "linear-gradient(rgba(147,197,253,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,0.10) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
           backgroundPosition: `${driftX}px ${driftY}px`,
         }}
       />
-      {/* grid kasar */}
+      {/* grid kasar 240px */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.10) 1px, transparent 1px)",
-          backgroundSize: "380px 380px",
+            "linear-gradient(rgba(147,197,253,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,0.07) 1px, transparent 1px)",
+          backgroundSize: "240px 240px",
           backgroundPosition: `${driftX * 0.5}px ${driftY * 0.5}px`,
         }}
       />
-      {/* orbs */}
-      {orbs.map((o, i) => {
-        const dy = Math.sin(frame / 45 + o.s * 2) * 60;
-        const dx = Math.cos(frame / 60 + i) * 40;
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: o.x + dx,
-              top: o.y + dy,
-              width: o.r,
-              height: o.r,
-              borderRadius: "50%",
-              background: o.c,
-              opacity: 0.2,
-              filter: "blur(80px)",
-            }}
-          />
-        );
-      })}
       {/* partikel naik + berkedip */}
       {dots.map((d, i) => {
         const y = 1980 - ((frame * d.speed + d.phase) % 2050);
@@ -221,14 +237,14 @@ function GridBackground() {
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(ellipse at center, transparent 55%, rgba(5,8,25,0.55) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 55%, rgba(4,10,24,0.6) 100%)",
         }}
       />
     </AbsoluteFill>
   );
 }
 
-function TopBar({ step, label, start }: { step: string; label: string; start: number }) {
+function TopBar({ step, label, start, fig }: { step: string; label: string; start: number; fig?: string }) {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const progress = interpolate(frame, [0, durationInFrames], [0, 1]);
@@ -241,12 +257,12 @@ function TopBar({ step, label, start }: { step: string; label: string; start: nu
   const labelIn = interpolate(frame, [start + 8, start + 22], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3Out,
+    easing: EZ.amOut,
   });
   const labelY = interpolate(frame, [start + 8, start + 22], [16, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3Out,
+    easing: EZ.amOut,
   });
   return (
     <div style={{ padding: "48px 52px 0" }}>
@@ -276,12 +292,15 @@ function TopBar({ step, label, start }: { step: string; label: string; start: nu
         <div style={{ position: "absolute", left: shine, top: 0, width: 120, height: "100%", background: "rgba(255,255,255,0.65)", filter: "blur(6px)" }} />
       </div>
       <div style={{ color: "#fff", fontSize: 32, fontWeight: 700, marginTop: 20, opacity: 0.9 * labelIn, transform: `translateY(${labelY}px)` }}>{label}</div>
+      {fig ? <div style={{ color: "#EFE3B0", fontSize: 26, fontWeight: 800, letterSpacing: 5, marginTop: 14, opacity: labelIn }}>{fig}</div> : null}
     </div>
   );
 }
 
-// Kinetic typography: kata muncul staggered dengan back.out/elastic,
-// kata kunci di-highlight + pop, kata yang sedang diucapkan membesar.
+// Kinetic typography: kata muncul staggered dengan kurva EZ.amOut
+// (blur 14→0, naik 18px, skala 0.94→1, ±14 frame), kata kunci
+// di-highlight + pop, kata yang sedang diucapkan membesar.
+// Fade-out dihapus — keluarnya ditangani Trans scene (anti black flash).
 function CaptionBar() {
   const frame = useCurrentFrame();
   let idx = 0;
@@ -291,7 +310,7 @@ function CaptionBar() {
   const s = SCENES[idx];
   const words = CAPTIONS[idx].split(" ");
   const perWord = (s.end - s.start) / words.length;
-  const op = interpolate(frame, [s.start, s.start + 10, s.end - 10, s.end], [0, 1, 1, 0], {
+  const op = interpolate(frame, [s.start, s.start + 10], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -310,13 +329,15 @@ function CaptionBar() {
       <div style={{ color: "#FFD166", fontWeight: 900, fontSize: 28, marginBottom: 10 }}>NARASI</div>
       <div style={{ color: "#fff", fontWeight: 700, fontSize: 38, lineHeight: 1.4 }}>
         {words.map((w, i) => {
-          const p = elasticSpring(frame, s.start + i * perWord);
-          const wScale = interpolate(p, [0, 0.7, 1], [0.3, 1.14, 1]);
-          const wY = interpolate(p, [0, 1], [26, 0]);
-          const wOp = interpolate(p, [0, 0.5], [0, 1], {
+          const wStart = s.start + i * perWord;
+          const p = interpolate(frame, [wStart, wStart + 14], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
+            easing: EZ.amOut,
           });
+          const wScale = interpolate(p, [0, 0.7, 1], [0.3, 1.14, 1]);
+          const wY = interpolate(p, [0, 1], [18, 0]);
+          const blur = (1 - p) * 14;
           const isKey = keywords.includes(w);
           const isCurrent = i === current;
           return (
@@ -324,7 +345,8 @@ function CaptionBar() {
               key={i}
               style={{
                 display: "inline-block",
-                opacity: wOp,
+                opacity: p,
+                filter: blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : undefined,
                 transform: `translateY(${wY}px) scale(${wScale * (isCurrent ? 1.08 : 1)}) rotate(${isKey ? -2 : 0}deg)`,
                 color: isKey ? "#FFD166" : isCurrent ? "#FFD166" : "#fff",
                 fontWeight: isKey ? 900 : 700,
@@ -368,13 +390,14 @@ function Phone({ children, start }: { children: React.ReactNode; start: number }
   );
 }
 
-// Elemen masuk: anticipation (tekan ke 0.94 dulu) lalu pop back.out overshoot.
+// Elemen masuk: anticipation (tekan ke 0.94 dulu, kurva EZ.amTail) lalu
+// pop spring overshoot.
 function Rise({ frame, start, delay, children }: { frame: number; start: number; delay: number; children: React.ReactNode }) {
   const local = frame - start - delay;
   const ant = interpolate(local, [0, 5], [1, 0.94], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3In,
+    easing: EZ.amTail,
   });
   const p = spring({
     frame: Math.max(0, local - 5),
@@ -390,21 +413,134 @@ function Rise({ frame, start, delay, children }: { frame: number; start: number;
   return <div style={{ transform: `scale(${scale}) translateY(${y}px)`, opacity: op }}>{children}</div>;
 }
 
-function SceneShell({ start, end, children }: { start: number; end: number; children: React.ReactNode }) {
-  const frame = useCurrentFrame();
-  const t = sceneTransform(frame, start, end);
+// --- Gaya visual referensi Wildan (navy blueprint) ---
+// Palet: navy #0A1E3A, grid biru muda, headline putih (Anton), label cream
+// #EFE3B0, banner gold #D2AC6B, segitiga kuning #FFD166, aksi biru royal
+// #1D4ED8. Diagram garis tipis putih ala figure teknis + anotasi cream.
+
+// Label langkah ala figure teknis, cream, kapital, letter-spacing lebar.
+// Dipakai absolute di Scene 1 & 6 (tanpa TopBar); di Scene 2–5 lewat prop
+// `fig` TopBar.
+function FigLabel({ text, style }: { text: string; style?: React.CSSProperties }) {
   return (
-    <AbsoluteFill style={{ opacity: t.opacity }}>
-      <div style={{ position: "absolute", inset: 0, transform: t.transform, display: "flex", flexDirection: "column" }}>
-        {children}
+    <div style={{ position: "absolute", color: "#EFE3B0", fontSize: 26, fontWeight: 800, letterSpacing: 5, ...style }}>
+      {text}
+    </div>
+  );
+}
+
+type DiagramKind = "browser" | "envelope" | "triangle" | "checklist" | "check";
+
+// Diagram garis tipis putih (stroke 3, opacity 0.6) ala figure teknis.
+// Dekoratif, diletakkan di strip headline — tidak menutupi teks/karakter.
+function LineDiagram({ kind, size = 110, dark = false }: { kind: DiagramKind; size?: number; dark?: boolean }) {
+  const stroke = dark ? "#231400" : "#FFFFFF";
+  const g = { fill: "none", stroke, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, opacity: 0.6 };
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 120" style={{ flexShrink: 0 }}>
+      {kind === "browser" && (
+        <g {...g}>
+          <rect x="8" y="14" width="104" height="88" rx="10" />
+          <line x1="8" y1="36" x2="112" y2="36" />
+          <circle cx="22" cy="25" r="3.5" fill={stroke} stroke="none" />
+          <circle cx="36" cy="25" r="3.5" fill={stroke} stroke="none" />
+          <circle cx="50" cy="25" r="3.5" fill={stroke} stroke="none" />
+          <line x1="24" y1="62" x2="96" y2="62" />
+          <line x1="24" y1="78" x2="80" y2="78" />
+        </g>
+      )}
+      {kind === "envelope" && (
+        <g {...g}>
+          <rect x="10" y="30" width="100" height="64" rx="8" />
+          <polyline points="12,36 60,74 108,36" />
+        </g>
+      )}
+      {kind === "triangle" && (
+        <g {...g}>
+          <path d="M60 16 L108 100 L12 100 Z" fill={dark ? "#FFD166" : "none"} />
+          <line x1="60" y1="46" x2="60" y2="76" />
+          <circle cx="60" cy="88" r="3.5" fill={stroke} stroke="none" />
+        </g>
+      )}
+      {kind === "checklist" && (
+        <g {...g}>
+          <path d="M14 30 l8 8 l12 -16" />
+          <line x1="44" y1="30" x2="104" y2="30" />
+          <path d="M14 60 l8 8 l12 -16" />
+          <line x1="44" y1="60" x2="104" y2="60" />
+          <path d="M14 90 l8 8 l12 -16" />
+          <line x1="44" y1="90" x2="104" y2="90" />
+        </g>
+      )}
+      {kind === "check" && (
+        <g {...g}>
+          <circle cx="60" cy="60" r="44" />
+          <path d="M38 62 l16 16 l28 -32" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+// Strip headline per scene: diagram garis | headline Anton per kata (Row,
+// stagger 5 frame ≈ 167ms) | anotasi cream. Varian gold = banner peringatan
+// (Scene 4: "JANGAN CLOSE!").
+function HeadlineStrip({ words, start, diagram, annotation, gold = false }: { words: string[]; start: number; diagram: DiagramKind; annotation: string; gold?: boolean }) {
+  const frame = useCurrentFrame();
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 24,
+        width: 900,
+        alignSelf: "center",
+        boxSizing: "border-box",
+        marginTop: 20,
+        padding: gold ? "16px 24px" : "20px 0 0",
+        background: gold ? "#D2AC6B" : "transparent",
+        borderRadius: gold ? 20 : 0,
+        boxShadow: gold ? "0 10px 30px rgba(0,0,0,0.35)" : "none",
+      }}
+    >
+      <LineDiagram kind={diagram} size={110} dark={gold} />
+      <div style={{ position: "relative", flex: 1, height: 84 }}>
+        <Row
+          words={words}
+          f={frame}
+          startFrame={start + 10}
+          stagger={5}
+          dur={16}
+          y={0}
+          canvasWidth={600}
+          fontSize={60}
+          fontWeight={400}
+          fontFamily={HEADLINE_FONT}
+          color={gold ? "#231400" : "#FFFFFF"}
+          gap={18}
+        />
       </div>
-    </AbsoluteFill>
+      <div style={{ width: 140, textAlign: "center", color: gold ? "#231400" : "#EFE3B0", fontSize: 24, fontWeight: 800, letterSpacing: 4 }}>{annotation}</div>
+    </div>
+  );
+}
+
+// Speech bubble putih (teks hitam kecil) di dekat karakter 3D.
+// Bubble-nya sendiri relative; pemanggil membungkusnya dengan div absolute.
+function SpeechBubble({ text }: { text: string }) {
+  return (
+    <div style={{ position: "relative", maxWidth: 340, background: "#FFFFFF", border: "3px solid #16205C", borderRadius: 24, padding: "18px 26px", boxShadow: "0 14px 40px rgba(0,0,0,0.45)" }}>
+      <div style={{ color: "#111114", fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{text}</div>
+      <div style={{ position: "absolute", left: 36, bottom: -12, width: 22, height: 22, background: "#FFFFFF", borderRight: "3px solid #16205C", borderBottom: "3px solid #16205C", transform: "rotate(45deg)" }} />
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Scene 1 — Hook: karakter kaget, headline kinetic per kata, stamp WAITING LIST
-// menghantam dengan overshoot + ring mengembang, lalu solusi.
+// Scene 1 — Hook: karakter kaget, headline kinetic per kata (Row dari kit:
+// blur-in + re-center otomatis), stamp WAITING LIST menghantam dengan
+// overshoot + ring mengembang, lalu solusi.
+// ---------------------------------------------------------------------------
 function Scene1() {
   const frame = useCurrentFrame();
   const glow = 0.5 + 0.4 * ((Math.sin(frame / 20) + 1) / 2);
@@ -417,60 +553,64 @@ function Scene1() {
   const ringScale = interpolate(frame, [55, 85], [1, 1.9], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3Out,
+    easing: EZ.amOut,
   });
   const ringOp = interpolate(frame, [55, 85], [0.7, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const headline = ["SUSAH", "DAFTAR"];
-  const headline2 = ["MUSE", "AI?"];
+
+  // Speech bubble "Tenang, ada triknya!" muncul bersamaan dengan pill solusi.
+  const bubbleP = backSpring(frame, 85);
+  const bubbleOp = interpolate(bubbleP, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const bubbleScale = interpolate(bubbleP, [0, 1], [0.6, 1]);
   return (
     <SceneShell start={0} end={210}>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px", position: "relative" }}>
+        <FigLabel text="FIG. 01 — SUSAH DAFTAR?" style={{ top: 120, left: 90 }} />
+        {/* Speech bubble di samping karakter (kata-kata dari naskah). */}
+        <div style={{ position: "absolute", right: 48, top: 300, opacity: bubbleOp, transform: `scale(${bubbleScale})` }}>
+          <SpeechBubble text="Tenang, ada triknya!" />
+        </div>
         <Rise frame={frame} start={0} delay={5}>
           {/* Gambar 3D: shrug (muka kaget, mulut terbuka) untuk hook "SUSAH DAFTAR?" */}
           <MasCharacter mood="shock" pose="shrug" size={0.42} enter={5} />
         </Rise>
-        <div style={{ color: "#fff", fontSize: 96, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>
-          <div>
-            {headline.map((w, i) => {
-              const p = backSpring(frame, 30 + i * 8);
-              return (
-                <span
-                  key={w}
-                  style={{
-                    display: "inline-block",
-                    transform: `translateY(${interpolate(p, [0, 1], [50, 0])}px) scale(${interpolate(p, [0, 1], [0.5, 1])}) rotate(${(i % 2 === 0 ? -2 : 2) * (1 - p)}deg)`,
-                    opacity: interpolate(p, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-                    marginRight: 22,
-                  }}
-                >
-                  {w}
-                </span>
-              );
-            })}
+        {/* Headline dua baris via Row (blur-in per kata + re-center otomatis),
+            diapit diagram garis browser + anotasi cream ala figure teknis. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 24, width: 900, alignSelf: "center", marginTop: 10 }}>
+          <LineDiagram kind="browser" size={110} />
+          <div style={{ position: "relative", flex: 1, height: 200 }}>
+            <Row
+              words={["SUSAH", "DAFTAR"]}
+              f={frame}
+              startFrame={30}
+              stagger={5}
+              dur={16}
+              y={0}
+              canvasWidth={600}
+              fontSize={84}
+              fontWeight={400}
+              fontFamily={HEADLINE_FONT}
+              color="#FFFFFF"
+              gap={22}
+            />
+            <Row
+              words={["MUSE", "AI?"]}
+              f={frame}
+              startFrame={46}
+              stagger={5}
+              dur={16}
+              y={100}
+              canvasWidth={600}
+              fontSize={84}
+              fontWeight={400}
+              fontFamily={HEADLINE_FONT}
+              color="#4DD8FF"
+              gap={22}
+            />
           </div>
-          <div>
-            {headline2.map((w, i) => {
-              const p = backSpring(frame, 46 + i * 8);
-              return (
-                <span
-                  key={w}
-                  style={{
-                    display: "inline-block",
-                    color: "#4DD8FF",
-                    transform: `translateY(${interpolate(p, [0, 1], [50, 0])}px) scale(${interpolate(p, [0, 1], [0.5, 1])})`,
-                    opacity: interpolate(p, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-                    marginRight: 22,
-                    textShadow: "0 0 34px rgba(77,216,255,0.6)",
-                  }}
-                >
-                  {w}
-                </span>
-              );
-            })}
-          </div>
+          <div style={{ width: 140, textAlign: "center", color: "#EFE3B0", fontSize: 24, fontWeight: 800, letterSpacing: 4 }}>MUSE.AI</div>
         </div>
         <div style={{ position: "relative", marginTop: 34 }}>
           <div
@@ -523,7 +663,8 @@ function Scene2() {
   const chipText = ["#fff", "#231400", "#fff"];
   return (
     <SceneShell start={210} end={450}>
-      <TopBar step="LANGKAH 1" label="Buka Shifter.io → pilih Singapore" start={210} />
+      <TopBar step="LANGKAH 1" label="Buka Shifter.io → pilih Singapore" start={210} fig="FIG. 02 — BUKA SHIFTER" />
+      <HeadlineStrip words={["PILIH", "SINGAPORE"]} start={210} diagram="browser" annotation="SHIFTER" />
       <div style={{ flex: 1, display: "flex", alignItems: "center", width: "100%", padding: "30px 0" }}>
         <Phone start={210}>
           <Rise frame={frame} start={210} delay={8}>
@@ -545,7 +686,7 @@ function Scene2() {
           <Rise frame={frame} start={210} delay={52}>
             <div
               style={{
-                background: "#16205C",
+                background: "#1D4ED8",
                 color: "#fff",
                 textAlign: "center",
                 fontSize: 54,
@@ -598,7 +739,8 @@ function Scene3() {
   const glow = 0.4 + 0.35 * ((Math.sin(frame / 10) + 1) / 2);
   return (
     <SceneShell start={450} end={660}>
-      <TopBar step="LANGKAH 2" label="Email, nama & tanggal lahir" start={450} />
+      <TopBar step="LANGKAH 2" label="Email, nama & tanggal lahir" start={450} fig="FIG. 03 — ISI EMAIL" />
+      <HeadlineStrip words={["DAFTAR", "PAKAI", "EMAIL"]} start={450} diagram="envelope" annotation="EMAIL" />
       <div style={{ flex: 1, display: "flex", alignItems: "center", width: "100%", padding: "30px 0" }}>
         <Phone start={450}>
           <Rise frame={frame} start={450} delay={8}>
@@ -610,7 +752,7 @@ function Scene3() {
           <Rise frame={frame} start={450} delay={36}>
             <div
               style={{
-                background: "#16205C",
+                background: "#1D4ED8",
                 color: "#fff",
                 textAlign: "center",
                 fontSize: 50,
@@ -632,7 +774,7 @@ function Scene3() {
             </div>
           </Rise>
           <Rise frame={frame} start={450} delay={66}>
-            <div style={{ background: "#FF5CA8", color: "#fff", textAlign: "center", fontSize: 50, fontWeight: 900, padding: 30, borderRadius: 24, marginTop: 24 }}>
+            <div style={{ background: "#1D4ED8", color: "#fff", textAlign: "center", fontSize: 50, fontWeight: 900, padding: 30, borderRadius: 24, marginTop: 24 }}>
               Continue lagi →
             </div>
           </Rise>
@@ -652,7 +794,7 @@ function Scene4() {
   const reliefT = interpolate(local, [goBackAt, goBackAt + 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easePower3InOut,
+    easing: EZ.amSym,
   });
   // Shake kartu error selama fase error.
   const shakeAmp = interpolate(local, [15, 40, goBackAt], [0, 9, 5], {
@@ -673,7 +815,8 @@ function Scene4() {
   const btnPulse = 1 + 0.05 * Math.sin(frame / 6);
   return (
     <SceneShell start={660} end={870}>
-      <TopBar step="LANGKAH 3" label="Auth Error? Jangan panik!" start={660} />
+      <TopBar step="LANGKAH 3" label="Auth Error? Jangan panik!" start={660} fig="FIG. 04 — AUTH ERROR" />
+      <HeadlineStrip words={["JANGAN", "CLOSE!"]} start={660} diagram="triangle" annotation="ERROR" gold />
       <div style={{ flex: 1, display: "flex", alignItems: "center", width: "100%", padding: "30px 0" }}>
         <Phone start={660}>
           <div style={{ position: "relative", minHeight: 640, display: "flex", flexDirection: "column", justifyContent: "center" }}>
@@ -688,7 +831,7 @@ function Scene4() {
               </div>
               <div
                 style={{
-                  background: "#16205C",
+                  background: "#1D4ED8",
                   color: "#fff",
                   textAlign: "center",
                   fontSize: 52,
@@ -717,6 +860,11 @@ function Scene4() {
                   opacity: interpolate(okP, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
                 }}
               >
+                {/* Speech bubble di atas karakter (kata-kata dari naskah). */}
+                <div style={{ background: "#FFFFFF", border: "3px solid #16205C", borderRadius: 24, padding: "14px 26px", boxShadow: "0 10px 30px rgba(0,0,0,0.3)", marginBottom: 18, position: "relative" }}>
+                  <div style={{ color: "#111114", fontSize: 32, fontWeight: 800 }}>Jangan panik!</div>
+                  <div style={{ position: "absolute", left: "50%", bottom: -11, width: 20, height: 20, marginLeft: -10, background: "#FFFFFF", borderRight: "3px solid #16205C", borderBottom: "3px solid #16205C", transform: "rotate(45deg)" }} />
+                </div>
                 {/* Gambar 3D: shrug (bingung) saat error -> thumbsup (lega) saat sukses */}
                 <MasCharacter
                   mood="shock"
@@ -823,7 +971,8 @@ function Scene5() {
   return (
     <SceneShell start={870} end={1200}>
       <Confetti start={870} />
-      <TopBar step="SELESAI!" label="Login ulang & klaim bonus" start={870} />
+      <TopBar step="SELESAI!" label="Login ulang & klaim bonus" start={870} fig="FIG. 05 — LOGIN LAGI" />
+      <HeadlineStrip words={["KLAIM", "BONUSMU"]} start={870} diagram="checklist" annotation="REDEEM" />
       <div style={{ flex: 1, display: "flex", alignItems: "center", width: "100%", padding: "30px 0" }}>
         <Phone start={870}>
           <Rise frame={frame} start={870} delay={8}>
@@ -863,10 +1012,19 @@ function Scene6() {
   const containerScale = interpolate(containerP, [0, 0.6, 1], [0.7, 1.06, 1]);
   const wobble = Math.sin(frame / 10) * 1.5;
   const glow = 0.5 + 0.4 * ((Math.sin(frame / 16) + 1) / 2);
+
+  // Speech bubble "Yuk, daftar sekarang!" di samping karakter.
+  const bubbleP6 = backSpring(frame, 1215);
+  const bubbleOp6 = interpolate(bubbleP6, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const bubbleScale6 = interpolate(bubbleP6, [0, 1], [0.6, 1]);
   return (
     <SceneShell start={1200} end={1560}>
       <Confetti start={1200} />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 48px", position: "relative" }}>
+        <FigLabel text="FIG. 06 — REDEEM L3LAXJ" style={{ top: 120, left: 90 }} />
+        <div style={{ position: "absolute", right: 48, top: 150, opacity: bubbleOp6, transform: `scale(${bubbleScale6})` }}>
+          <SpeechBubble text="Yuk, daftar sekarang!" />
+        </div>
         <Rise frame={frame} start={1200} delay={5}>
           <MasCharacter mood="happy" pose="point" size={0.28} enter={1205} />
         </Rise>
@@ -880,7 +1038,7 @@ function Scene6() {
           </div>
         </Rise>
         <Rise frame={frame} start={1200} delay={45}>
-          <div style={{ color: "#fff", fontSize: 64, fontWeight: 900, marginTop: 30 }}>PAKAI KODE REFERRALKU</div>
+          <HeadlineStrip words={["PAKAI", "KODE", "REFERRALKU"]} start={1200} diagram="check" annotation="SELESAI" />
         </Rise>
         <div
           style={{
@@ -913,16 +1071,58 @@ function Scene6() {
 }
 
 export const TutorialMuse: React.FC = () => {
+  const frame = useCurrentFrame();
+  // Tunggu font Anton termuat SEBELUM render pertama: Row mengukur lebar
+  // kata via canvas — kalau Anton belum termuat, pengukurannya memakai
+  // fallback Arial (lebih lebar) sehingga headline bergeser ke kiri dan
+  // bisa menabrak diagram. Polanya dua tahap: (1) muat font, (2) set state
+  // supaya React render ULANG dan Row ukur ulang dengan Anton, baru (3)
+  // continueRender — capture baru boleh jalan setelah render ulang commit.
+  // Timeout 3 detik supaya render tidak gantung bila font gagal dimuat
+  // (fallback sans tebal tetap jalan).
+  const [fontHandle] = React.useState(() => delayRender("Anton font"));
+  const [fontsReady, setFontsReady] = React.useState(false);
+  React.useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        setFontsReady(true);
+      }
+    };
+    const timeout = setTimeout(finish, 3000);
+    document.fonts
+      .load("400 84px Anton")
+      .then(() => document.fonts.ready.then(finish))
+      .catch(finish);
+    return () => clearTimeout(timeout);
+  }, []);
+  React.useEffect(() => {
+    if (fontsReady) {
+      continueRender(fontHandle);
+    }
+  }, [fontsReady, fontHandle]);
+  // Kamera estafet global: membungkus SEMUA scene (bukan background).
+  // GridBackground di luar wrapper — jembatan kontinu antar scene.
+  const cam = evalCamChain(frame, CAM_MOVES);
   return (
-    <AbsoluteFill style={{ background: "#0B1026", fontFamily: "Arial, Helvetica, sans-serif" }}>
+    <AbsoluteFill style={{ background: "#0A1E3A", fontFamily: "Arial, Helvetica, sans-serif" }}>
+      <style>{`@font-face{font-family:'Anton';src:url(${staticFile("fonts/Anton-Regular.ttf")}) format('truetype');font-weight:400;font-style:normal;font-display:swap;}`}</style>
       <GridBackground />
       <Audio src={staticFile("voiceover.mp3")} />
-      <Scene1 />
-      <Scene2 />
-      <Scene3 />
-      <Scene4 />
-      <Scene5 />
-      <Scene6 />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${-cam.x}px, ${-cam.y}px) scale(${cam.s}) rotate(${cam.r}deg)`,
+          transformOrigin: "540px 960px",
+        }}
+      >
+        <Scene1 />
+        <Scene2 />
+        <Scene3 />
+        <Scene4 />
+        <Scene5 />
+        <Scene6 />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
