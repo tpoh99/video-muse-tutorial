@@ -1,16 +1,16 @@
-name: Render Tutorial Muse v7
+name: Render Tutorial Muse v8
 
 # Render di GitHub Actions (runner gratis 2 vCPU / 7 GB RAM),
 # supaya tidak membebani VM Muse yang cuma 1,5 CPU shared.
 # Cara pakai: buka tab Actions di GitHub -> pilih workflow ini -> Run workflow.
-# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v7.
+# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v8.
 on:
   workflow_dispatch:
     inputs:
       output_name:
         description: "Nama file MP4 hasil render"
         required: false
-        default: "tutorial-daftar-muse-ai-L3LAXJ-v7.mp4"
+        default: "tutorial-daftar-muse-ai-L3LAXJ-v8.mp4"
         type: string
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Decode voiceover
-        # voiceover.mp3 v7 (cowok Helio) disimpan sebagai base64 text,
+        # voiceover.mp3 v7 (cowok Helio — SAMA di v8, jangan regenerate) disimpan sebagai base64 text,
         # dipecah jadi 10 chunk ~100 KB (public/voiceover.mp3.b64.part00
         # … part09). PENTING: gabungkan HANYA part00-09 secara eksplisit,
         # JANGAN glob part* — repo masih berisi part10 sisa voiceover v3/v6
@@ -65,7 +65,7 @@ jobs:
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tutorial-muse-v7
+          name: tutorial-muse-v8
           path: out/${{ inputs.output_name }}
           retention-days: 7
           if-no-files-found: error
