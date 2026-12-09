@@ -1,16 +1,16 @@
-name: Render Tutorial Muse v5
+name: Render Tutorial Muse v6
 
 # Render di GitHub Actions (runner gratis 2 vCPU / 7 GB RAM),
 # supaya tidak membebani VM Muse yang cuma 1,5 CPU shared.
 # Cara pakai: buka tab Actions di GitHub -> pilih workflow ini -> Run workflow.
-# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v5.
+# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v6.
 on:
   workflow_dispatch:
     inputs:
       output_name:
         description: "Nama file MP4 hasil render"
         required: false
-        default: "tutorial-daftar-muse-ai-L3LAXJ-v5.mp4"
+        default: "tutorial-daftar-muse-ai-L3LAXJ-v6.mp4"
         type: string
 
 permissions:
@@ -64,7 +64,7 @@ jobs:
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tutorial-muse-v5
+          name: tutorial-muse-v6
           path: out/${{ inputs.output_name }}
           retention-days: 7
           if-no-files-found: error
