@@ -1,0 +1,32 @@
+name: Render Avatar Kucing
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-cat:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: avatar-cat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm ci
+      - name: Render CatIdle
+        run: npx remotion render CatIdle out/cat-idle.mp4
+      - name: Render CatKerja
+        run: npx remotion render CatKerja out/cat-kerja.mp4
+      - name: Render CatNgetik
+        run: npx remotion render CatNgetik out/cat-ngetik.mp4
+      - name: Render CatMikir
+        run: npx remotion render CatMikir out/cat-mikir.mp4
+      - name: Upload cat animations
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatar-cat-animations
+          path: avatar-cat/out/*.mp4
+          retention-days: 7
