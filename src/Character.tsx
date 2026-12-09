@@ -2,6 +2,22 @@ import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { EZ } from "./mograph_kit";
 
 // ---------------------------------------------------------------------------
+// Karakter narator v10 — MASTER = KEPALA HOST v8 (perintah Mas 14:15 WIB
+// "ambil tokohnya dr yg tampilan cm kotak", screenshot FIG.07 UC BROWSER):
+// kepala chibi dengan rambut hitam BESAR bervolume + highlight abu-abu,
+// wajah depan, alis SANGAT tebal, mata besar berkilau. v9 SALAH ARAH:
+// kepala HOST di-crop dari crossed (rambut pendek rata) — padahal
+// seharusnya sebaliknya: BADAN UTUH yang mengikuti kepala HOST.
+// v10: badan utuh crossed DIBANGUN DARI kepala master itu (kepala
+// crossed diganti ke kepala master, disejajarkan lewat pupil mata;
+// lihat character/build_v10.py). Satu identitas, dijamin piksel.
+// KOREKSI MATA 14:15 WIB (Mas: "betulkan matanya ga usah merem sebelah
+// gtu"): KEDUA MATA TERBUKA NORMAL, sama besar — mata kanan setengah
+// terpejam di master v8 sudah diperbaiki via media.generate_image.
+// Ciri mata merem sebelah yang selama ini dianggap ciri Wildan itu
+// SALAH. Alis tetap sangat tebal miring tajam, rambut besar bervolume
+// + highlight abu-abu tetap. Sisanya TETAP v8/v9 (rewatch penuh +
+// mulut sinkron narasi + peta format).
 // Karakter narator v8 — DIPERBAIKI setelah REWATCH PENUH video Wildan
 // (browser, 2026-12-09 12:57-13:06 WIB, reel 3647924238698984 ditonton
 // berulang kali, pause tiap 1-4 detik). Temuan terverifikasi ini
@@ -47,22 +63,33 @@ import { EZ } from "./mograph_kit";
 // POSE BADAN: HANYA crossed (lengan disilangkan). File pose lain
 // (wave/point/shrug/thumbsup/chest) DIHAPUS dari staging — tapi patch
 // mulut terbuka crossed DIPERTAHANKAN (diukur ulang untuk crossed
-// baru, centroid (377,385), patch (302,330)). Yang membedakan antar
+// v10, centroid (408,557), patch (334,502)). Yang membedakan antar
 // beat hanya posisi/ukuran, bukan pose.
-//   crossed.png (v8 baru, diregenerate dari crossed v7): wajah
-//   diputar sedikit ke kamera (3/4 ringan), celana abu-abu (dulu
-//   navy gelap), tanda "muse" di pipi kiri, earpiece biru di telinga
-//   kanan, lengan disilangkan, mulut garis tertutup. Background
+//   crossed.png (v10, dibangun dari kepala master HOST): rambut hitam
+//   BESAR bervolume + highlight abu-abu, wajah depan/3-4 ringan, kedua
+//   mata terbuka normal, celana abu-abu, tanda "muse" di pipi kiri,
+//   earpiece biru di telinga kanan, lengan disilangkan, mulut garis
+//   tertutup. Background
 //   dihapus flood-fill (thresh 60 — latar render gradien abu-abu
 //   217-235, bukan seragam): transparan 71,3%, bbox x142-475 y78-1215.
 //   Garis putih di badan: 5 px nyaris-putih di region y>640 (sisa
 //   anti-alias tepi, bukan garis) — praktis 0.
-// KEPALA HOST: heads/normal.png (v8 baru): teks pipi "3MKZ61" yang
-// ikut tergenerate di v8 pertama DIGANTI "muse" (sesuai rewatch penuh
-// — tanda di referensi memang berbunyi "muse"), earpiece teal,
-// mulut garis tertutup. Kepala lain (shock/relief) DIHAPUS dari
-// staging — HOST selalu ekspresi normal/tegas; patch mulut normal
-// DIPERTAHANKAN (centroid (412,539), patch (352,494), swap_outside 0).
+// KEPALA HOST (v10 — MASTER, perintah Mas 14:15 WIB):
+// heads/normal.png = kepala HOST v8 yang matanya diperbaiki (kedua mata
+// terbuka normal, sama besar — lihat character/build_v10.py):
+// rambut hitam BESAR bervolume + highlight abu-abu, wajah depan, alis
+// SANGAT tebal miring tajam, mata besar berkilau, hoodie biru, earpiece
+// biru, tulisan "muse" di pipi kiri. 640x640 transparan.
+// Badan utuh crossed memakai KEPALA YANG SAMA (paste kepala master,
+// disejajarkan lewat pupil: scale 1.0077, offset (-1,24)) — jadi rambut,
+// alis, mata, warna kulit, hoodie, earpiece, dan "muse" IDENTIK dengan
+// badan utuh. Bukti visual: qa/qa-v10-consistency-side-by-side.jpg
+// (zoom mata/alis crossed vs HOST sama persis).
+// Patch mulut HOST: centroid oval (406,529), patch (301,451), 212x156,
+// swap_outside_px = 0, dicek visual qa/qa-v10-head-mouth-zoom.jpg
+// (oval "o" bersih, tanpa seam). Patch HANYA elips di sekitar oval —
+// hidung/"muse"/kulit tidak ikut tertukar (tidak ada flicker).
+// HOST selalu ekspresi normal/tegas (kepala shock/relief tetap dihapus).
 // Gerakan TETAP setia referensi: kepala/badan DIAM TOTAL dalam satu
 // pose, slide masuk/keluar antar beat (48px + fade). TIDAK ADA bob,
 // tilt, kedip, goyang. Satu-satunya gerakan wajah: mulut sinkron
@@ -119,22 +146,26 @@ export function mouthOpenAt(frame: number): boolean {
 
 // Pose badan: HANYA crossed. Satu file, satu pose, semua beat.
 const POSE_FILE = "poses/crossed.png";
-// Patch mulut terbuka crossed (diukur ulang untuk crossed v8 baru —
-// centroid (377,385), patch (302,330), 150x110; swap_outside_px = 0,
-// dicek visual qa-crossed-swap-zoom.png: oval "o" bersih, tanpa seam).
-const MOUTH_PATCH = { src: "poses/crossed-mouth.png", x0: 302, y0: 330 };
+// crossed.png v10: badan di-generate dari kepala master HOST, kepala
+// diganti ke kepala master (scale 1.0077, offset (-1,24)); kedua mata
+// terbuka normal; celana abu-abu; "muse" di pipi kiri; earpiece biru.
+// Patch mulut terbuka crossed (diukur ulang untuk crossed v10 —
+// centroid (408,557), patch (334,502), 150x110; swap_outside_px = 0,
+// dicek visual qa/qa-v10-crossed-mouth-zoom.jpg: oval "o" bersih,
+// tanpa seam; patch hanya elips di sekitar oval).
+const MOUTH_PATCH = { src: "poses/crossed-mouth.png", x0: 334, y0: 502 };
 const PATCH_W = 150;
 const PATCH_H = 110;
 const POSE_W = 640;
 const POSE_H = 1280;
 
-// Kepala chibi HOST (v8, PNG transparan 640x640) — ekspresi normal/tegas.
+// Kepala chibi HOST (v10 — MASTER, PNG transparan 640x640) — ekspresi normal/tegas.
 const HEAD_FILE = "heads/normal.png";
-// Patch mulut terbuka kepala (v8 pertama, masih valid — kepala baru
-// hanya ganti teks pipi, posisi mulut sama): 120x90.
-const HEAD_MOUTH_PATCH = { src: "heads/normal-mouth.png", x0: 352, y0: 494 };
-const HEAD_PATCH_W = 120;
-const HEAD_PATCH_H = 90;
+// Patch mulut terbuka kepala (v10 — dari varian mulut-terbuka kepala
+// master): centroid oval (406,529), 212x156.
+const HEAD_MOUTH_PATCH = { src: "heads/normal-mouth.png", x0: 301, y0: 451 };
+const HEAD_PATCH_W = 212;
+const HEAD_PATCH_H = 156;
 const HEAD_SIZE = 640;
 
 // Kotak karakter badan (size=1): 700 x 1400 — rasio gambar 640x1280.
@@ -321,7 +352,8 @@ export function HostBox({
   );
 }
 
-// Mini kepala untuk reference sheet: kepala chibi v8 (bukan crop pose).
+// Mini kepala untuk reference sheet: kepala v10 (MASTER = kepala HOST —
+// identitas sama dengan badan utuh, bukan gambar terpisah).
 export function MasHead({
   size = 1,
   enter = 0,

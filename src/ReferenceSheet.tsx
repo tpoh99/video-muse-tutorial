@@ -1,11 +1,15 @@
 import { Composition } from "remotion";
 import { MasCharacter, MasHead } from "./Character";
 
-// Reference sheet karakter Wildan (v8 perbaikan — REWATCH PENUH
-// 12:57-13:06 WIB + koreksi Mas 13:10 WIB): badan utuh SELALU crossed
-// (lengan disilangkan), kepala-saja HOST hanya di 2 kartu terakhir,
-// mulut SINKRON NARASI. Komposisi ini HANYA alat bantu; workflow
-// GitHub hanya me-render TutorialMuse.
+// Reference sheet karakter Wildan (v10 — MASTER = KEPALA HOST,
+// perintah Mas 14:15 WIB "ambil tokohnya dr yg tampilan cm kotak"):
+// badan utuh SELALU crossed (lengan disilangkan), kepala-saja HOST
+// hanya di 2 kartu terakhir, mulut SINKRON NARASI, kedua mata terbuka
+// normal (koreksi Mas 14:15 WIB — jangan merem sebelah). Kepala badan
+// utuh = kepala master HOST (MasHead memakai heads/normal.png yang
+// sama dengan HostBox), jadi sheet ini menampilkan SATU karakter,
+// bukan dua. Komposisi ini HANYA alat bantu; workflow GitHub hanya
+// me-render TutorialMuse.
 export const CharacterSheet: React.FC = () => {
   return (
     <div
@@ -24,10 +28,10 @@ export const CharacterSheet: React.FC = () => {
       }}
     >
       <div style={{ fontSize: 64, fontWeight: 900, color: "#111111", letterSpacing: 1 }}>
-        KARAKTER v8 — WILDAN
+        KARAKTER v10 — WILDAN
       </div>
       <div style={{ fontSize: 34, fontWeight: 700, color: "#E86A1C", marginTop: 14 }}>
-        crossed saja • HOST 2 kartu terakhir • mulut tidak bergerak
+        crossed saja • HOST 2 kartu terakhir • satu identitas • mulut sinkron narasi
       </div>
 
       <div style={{ display: "flex", gap: 30, marginTop: 60 }}>
@@ -64,9 +68,9 @@ export const CharacterSheet: React.FC = () => {
       </div>
 
       <div style={{ fontSize: 30, fontWeight: 700, color: "#555555", marginTop: 60, textAlign: "center", lineHeight: 1.5 }}>
-        Rambut hitam poni menyamping • alis sangat tebal miring • tanda &quot;muse&quot; di pipi kiri
+        Rambut hitam besar bervolume + highlight abu-abu • alis sangat tebal miring • tanda &quot;muse&quot; di pipi kiri
         <br />
-        Earpiece biru • hoodie biru terang • celana abu-abu • mulut sinkron narasi
+        Earpiece biru • hoodie biru terang • celana abu-abu • kedua mata terbuka normal • mulut sinkron narasi
       </div>
     </div>
   );

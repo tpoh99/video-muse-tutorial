@@ -19,6 +19,11 @@ const DUR = 1560;
 const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 
 // ---------------------------------------------------------------------------
+// v10 — MASTER = KEPALA HOST v8 (perintah Mas 14:15 WIB "ambil tokohnya
+// dr yg tampilan cm kotak", screenshot FIG.07 UC BROWSER): badan utuh
+// crossed DIBANGUN DARI kepala master HOST — lihat M18 di bawah dan
+// Character.tsx. KOREKSI MATA 14:15 WIB: kedua mata terbuka normal,
+// sama besar (jangan merem sebelah). Yang lain TETAP v8/v9.
 // v8 — CLAUDE-LEVEL + DUA FORMAT + MULUT SINKRON NARASI.
 // Perintah Mas 2026-12-09 08:35 (v6/v7) + 12:40 WIB (v8: mulut harus
 // sinkron narasi — jangan bicara saat narasi diam) + 12:44 WIB (v8:
@@ -74,6 +79,23 @@ const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 //   M16 SpeechBubble kembali ke kiri (dekat karakter badan) di semua
 //       beat badan utuh; tidak ada bubble di beat HOST (FIG.06/07A).
 //       Prop `right` tetap ada tapi TIDAK dipakai di v8 ini.
+//   M17 SATU IDENTITAS KARAKTER (v9, perintah Mas 13:58 WIB "karakter
+//       ga konsisten"): kepala HOST = crop dari crossed.png (bukan
+//       generate baru) — rambut/alis/mata/kulit/hoodie/"muse" IDENTIK
+//       dengan badan utuh. Bukti: qa/qa-v9-consistency-side-by-side.jpg
+//       + character/reference-sheet-wildan-v9.png. M17 DIGANTI M18 di v10
+//       (arah v9 salah — lihat bawah).
+//   M18 MASTER = KEPALA HOST (v10, perintah Mas 14:15 WIB "ambil
+//       tokohnya dr yg tampilan cm kotak"): kepala HOST v8 = master
+//       (rambut hitam BESAR bervolume + highlight abu-abu, wajah depan,
+//       alis SANGAT tebal, mata besar berkilau); badan utuh crossed
+//       DIBANGUN DARI kepala master itu — kepala crossed diganti ke
+//       kepala master, disejajarkan lewat pupil (scale 1.0077,
+//       offset (-1,24); lihat character/build_v10.py). Kedua mata
+//       TERBUKA NORMAL, sama besar (koreksi Mas 14:15 WIB — jangan
+//       merem sebelah). Patch mulut HANYA elips di sekitar oval (tidak
+//       ada flicker kulit). Bukti: qa/qa-v10-consistency-side-by-side.jpg
+//       + character/reference-sheet-wildan-v10.png.
 //
 // YANG TETAP (dari v5, sesuai referensi Wildan — TIDAK DILANGGAR):
 //   - FRAME STATIS TOTAL: tidak ada kamera pan/zoom/tilt, tidak ada
