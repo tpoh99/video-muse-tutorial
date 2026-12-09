@@ -16,7 +16,42 @@ export const EZ = {
   amSmooth: Easing.bezier(0.42, 0.0, 0.498, 1.0), // Settle & drift halus
   amOut: Easing.bezier(0.42, 0.0, 0.0, 1.0), // Pop elemen cepat lalu melambat panjang
   whip: Easing.bezier(0.68, 0.0, 0.28, 1.0), // Whip-pan antar scene
+  // --- Terjemahan GSAP -> Remotion (v6) ---
+  // power2.out (GSAP) = cubic-bezier(0.25, 0.46, 0.45, 0.94): pop
+  // elemen yang tegas di awal lalu melambat panjang — ganti amOut
+  // untuk semua Pop/enter elemen supaya tidak kaku linear/default.
+  power2Out: Easing.bezier(0.25, 0.46, 0.45, 0.94),
+  // power3.inOut (GSAP) = cubic-bezier(0.65, 0, 0.35, 1): S-curve
+  // untuk morph (kartu error -> sukses) dan transisi antar keadaan.
+  power3InOut: Easing.bezier(0.65, 0.0, 0.35, 1.0),
 };
+
+// back.out(1.7) (GSAP): overshoot 1.7 — elemen melewati target lalu
+// settle kembali. Rumus GSAP: f(t) = 1 + c3*(t-1)^3 + c1*(t-1)^2,
+// c1 = 1.70158, c3 = c1 + 1. Dipakai stamp, pill, huruf kode (pop
+// dengan overshoot, bukan scale datar).
+export const backOut17 = (t: number): number => {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const u = t - 1;
+  return 1 + c3 * u * u * u + c1 * u * u;
+};
+
+// elastic.out (GSAP): osilasi meluruh — untuk momen lega ("Berhasil
+// masuk!"): 2^(-10t) * sin((t*10 - 0.75) * (2π/3)) + 1.
+export const elasticOut = (t: number): number => {
+  if (t === 0) return 0;
+  if (t === 1) return 1;
+  return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1;
+};
+
+// Overlap stagger (Claude Thought / keyframe overlapping): gerakan
+// berikutnya mulai pada 65–84% progres gerakan sebelumnya (bedah
+// Alight Motion Project 22/23), jangan tunggu berhenti total.
+// start(i) = base + i * round(dur * 0.70) — elemen ke-i mulai saat
+// elemen sebelumnya sudah 70% jalan.
+export const overlapStart = (base: number, i: number, dur: number, overlap = 0.7): number =>
+  base + i * Math.max(1, Math.round(dur * overlap));
 
 /**
  * Additive Keyframe Overlapping (equivalen parenting Null estafet di Alight Motion)

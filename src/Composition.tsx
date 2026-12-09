@@ -1,6 +1,6 @@
 import React from "react";
 import { MasCharacter, MasCharacterSwap } from "./Character";
-import { EZ, Row } from "./mograph_kit";
+import { backOut17, elasticOut, EZ, overlapStart, Row } from "./mograph_kit";
 import {
   AbsoluteFill,
   Audio,
@@ -19,51 +19,48 @@ const DUR = 1560;
 const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 
 // ---------------------------------------------------------------------------
-// v5 — REMAKE SETIA REFERENSI WILDAN (reel 3647924238698984).
+// v6 — CLAUDE-LEVEL (bukan animasi biasa). Perintah Mas 2026-12-09 08:35:
+// v5 "animasi biasa aja ga seperti claude" / "acak adut". v6 memakai
+// skill kinetic-mograph-master (Claude Thought playbook + keyframe
+// overlapping physics), GSAP easings, dan motion-graphic-by-dmvtkn
+// BENAR-BENAR — bukan sekadar disebut.
 //
-// Koreksi atas v4 ("ga nyambung"): v4 memakai kamera estafet (pan/zoom/
-// tilt + grid drift + partikel + confetti + kartu HP putih besar + TopBar +
-// CaptionBar). Referensi TIDAK punya semua itu. Di v5:
+// ATURAN GERAK v6 (12 aturan berkode, lihat motion-rules.md):
+//   M1  Overlap 70%: elemen berikut mulai saat elemen sebelumnya 70%
+//       jalan (overlapStart, dur 12f -> step 8f; kata headline step 5f).
+//   M2  3 fase per elemen + EXIT whip: 12 frame terakhir tiap beat,
+//       blur 0->8px + naik 14px + fade (EZ.whip). Tidak ada hard cut
+//       tanpa keluar.
+//   M3  Headline HIDUP: underline emas digambar + titik glow bolak-
+//       balik di sepanjang underline selama beat (ping-pong 60f).
+//   M4  Diagram HIDUP: titik tracer emas mengorbit keliling diagram
+//       (siklus 60f) + breathe opacity.
+//   M5  Kartu HIDUP: sheen sweep diagonal melintasi kartu tiap ~120f.
+//   M6  Karakter LEBIH BESAR (784px, dulu 620px) supaya swap mulut
+//       terlihat (v5: sub-pixel di 160px). Karakter = karakter WILDAN
+//       baru (hoodie biru, 2D datar) — ganti total dari 3D v5.
+//   M7  Easing GSAP: power2.out (Pop/enter), back.out(1.7) (stamp,
+//       pill, huruf kode — overshoot), elastic.out (momen lega),
+//       power3.inOut (morph error->sukses). Tanpa linear/default.
+//   M8  Speech bubble HIDUP: breathe scale ±1.5% + enter back.out.
+//   M9  Latar HIDUP (tetap statis grid): sapuan cahaya diagonal
+//       sangat samar (opacity 0.04) melintasi navy tiap 360f. Grid
+//       TIDAK bergerak — frame tetap fully static ala Wildan.
+//   M10 FIG.05 baris 2 diperbaiki (dulu wrap 2 baris tidak sengaja).
+//   M11 Transisi antar beat: exit whip (M2) + blur-in masuk beat baru.
+//   M12 Mulut: siklus 36f (14 buka / 22 tutup), hard swap, sama
+//       seperti referensi.
 //
-//   1. FRAME STATIS TOTAL — tidak ada gerakan kamera sama sekali (tidak ada
-//      evalCamChain, pan, zoom, tilt, push-in). Background grid navy TIDAK
-//      bergerak/drift. Yang bergerak hanya elemen di dalam frame.
-//   2. Background persisten: deep navy blueprint #0A1E3A + grid samar
-//      biru muda 48px, sama sepanjang video, tidak berubah per scene.
-//   3. Struktur beat "FIG. 0X": label kecil cream di atas, SATU headline
-//      raksasa putih condensed all-caps (Anton) 2–4 kata per baris di
-//      tengah atas, diagram garis tipis putih di tengah, kartu checklist
-//      putih, karakter di sepertiga bawah. Hard cut antar beat.
-//   4. Headline muncul kata demi kata dengan pop kecil (stagger 5 frame
-//      ≈ 167ms, EZ.amOut) lalu hilang sebelum beat berikutnya.
-//   5. Karakter: berlabuh di sepertiga bawah (kiri), gerakan TERBATAS
-//      sesuai cek ulang frame-demi-frame referensi (2026-12-09): TIDAK
-//      ada bob, TIDAK ada tilt, TIDAK ada goyang kepala/badan — posisi
-//      pixel-identik dalam satu pose. Yang bergerak hanya: (a) mulut
-//      buka-tutup 2 bentuk (garis datar <-> oval "o", swap generik
-//      siklus 36 frame), (b) slide masuk/keluar antar beat (geser
-//      48px + fade), (c) ganti pose antar beat. TIDAK ada squash-
-//      stretch, tilt ekstrem, atau akrobatik.
-//   6. Speech bubble putih (teks hitam kecil) di dekat karakter, kata-
-//      kata dari naskah, hanya di beat kunci.
-//   7. Aksen: putih = headline, cream #EFE3B0 = label, gold/tan #D2AC6B
-//      = banner peringatan, kuning #FFD166 = warning, biru royal #1D4ED8
-//      = aksi.
-//
-// Penerapan skill Kinetic Mograph Master DI DALAM batas referensi:
-//   - Kurva EZ (amOut/amTail/amSym) untuk pop kata, draw-in diagram,
-//     dan masuk/keluar elemen. TIDAK ada kamera estafet.
-//   - Overlapping ELEMEN: elemen beat berikutnya mulai masuk sebelum
-//     elemen sebelumnya selesai (diagram mulai draw-in selagi kata
-//     headline masih pop, overlap ~10–18 frame) — tanpa gerakan kamera.
-//   - Setiap elemen 3 fase: Masuk → Hidup (mulut buka-tutup, diagram
-//     breathe, glow pulse halus) → Keluar (slide karakter + hard cut
-//     antar beat).
-//   - Maksimal ±6 frame tanpa perubahan visual pada subjek utama.
-//   - TIDAK ADA CaptionBar (referensi tidak punya paragraf panjang di
-//     layar; narasi dibawa voiceover) dan TIDAK ADA TopBar/progress bar.
-//   - TIDAK ADA confetti, partikel, atau kartu HP putih besar — diganti
-//     kartu checklist putih ala figure teknis referensi.
+// YANG TETAP (dari v5, sesuai referensi Wildan — TIDAK DILANGGAR):
+//   - FRAME STATIS TOTAL: tidak ada kamera pan/zoom/tilt, tidak ada
+//     evalCamChain untuk frame. Grid navy statis. Yang bergerak hanya
+//     ELEMEN di dalam frame.
+//   - Background navy blueprint #0A1E3A + grid samar 48px/240px.
+//   - Struktur beat FIG. 01-07, headline Anton raksasa, label cream,
+//     banner gold "JANGAN CLOSE!", diagram garis tipis, kartu checklist.
+//   - Naskah & voiceover SAMA seperti v5 (kode L3LAXJ).
+//   - Karakter: mulut 2 bentuk, mata tidak berkedip, kepala/badan diam,
+//     slide masuk/keluar + ganti pose antar beat saja.
 // ---------------------------------------------------------------------------
 
 // 7 beat FIG — dipetakan ke timing narasi/voiceover yang sudah ada
@@ -74,11 +71,17 @@ const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 //   FIG.06 redeem 1020–1200, FIG.07 UC Browser 1200–1560.
 
 // ---------------------------------------------------------------------------
-// Background PERSISTEN — STATIS TOTAL (gaya Wildan).
+// Background PERSISTEN — STATIS TOTAL (gaya Wildan) + sapuan cahaya (M9).
 // Deep navy blueprint #0A1E3A + grid samar 48px + grid kasar 240px +
-// vignette statis. TIDAK ADA drift, glow bergerak, atau partikel.
+// vignette statis. Grid TIDAK bergerak/drift. Satu-satunya gerakan latar:
+// sapuan cahaya diagonal SANGAT samar (opacity 0.04) yang melintasi
+// frame tiap 360 frame — seperti cahaya menyapu blueprint. Ini menjaga
+// latar tetap hidup TANPA kamera; metrik center-crop TIDAK bergantung
+// padanya (gerak tengah datang dari M3/M4/M5, bukan dari latar).
 // ---------------------------------------------------------------------------
 function GridBackground() {
+  const frame = useCurrentFrame();
+  const sweep = ((frame % 360) / 360) * 2 - 1; // -1 -> 1, loop 12 detik
   return (
     <AbsoluteFill style={{ background: "#0A1E3A" }}>
       <div
@@ -97,6 +100,16 @@ function GridBackground() {
           backgroundImage:
             "linear-gradient(rgba(147,197,253,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,0.07) 1px, transparent 1px)",
           backgroundSize: "240px 240px",
+        }}
+      />
+      {/* sapuan cahaya diagonal, sangat samar (M9) */}
+      <div
+        style={{
+          position: "absolute",
+          inset: -400,
+          background:
+            "linear-gradient(105deg, transparent 42%, rgba(147,197,253,0.05) 50%, transparent 58%)",
+          transform: `translateX(${sweep * 1100}px)`,
         }}
       />
       {/* vignette statis */}
@@ -131,7 +144,9 @@ function FigLabel({ text }: { text: string }) {
 }
 
 // Elemen masuk: pop kecil (skala 0.94→1, naik 16px, opacity) 12 frame,
-// kurva EZ.amOut. Dipakai kartu, baris checklist, stamp, dan pill.
+// kurva power2.out (GSAP) — M7. Dipakai kartu, baris checklist, stamp,
+// dan pill. Delay antar elemen mengikuti M1 (overlapStart: elemen
+// berikut mulai saat sebelumnya 70% jalan -> step 8 frame untuk dur 12).
 function Pop({
   start,
   delay,
@@ -145,7 +160,7 @@ function Pop({
   const p = interpolate(frame, [start + delay, start + delay + 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EZ.amOut,
+    easing: EZ.power2Out,
   });
   const scale = interpolate(p, [0, 1], [0.94, 1]);
   const y = interpolate(p, [0, 1], [16, 0]);
@@ -156,10 +171,41 @@ function Pop({
   );
 }
 
+// BeatExit (M2 — fase KELUAR tiap beat): 12 frame terakhir sebelum
+// hard cut, seluruh isi beat blur-out 0→8px + naik 14px + fade
+// (EZ.whip). Dipakai TutorialMuse sebagai pembungkus tiap beat.
+// Tanpa ini elemen hanya muncul lalu diam sampai dipotong — itu yang
+// membuat v5 terasa "slide".
+function BeatExit({ end, children }: { end: number; children: React.ReactNode }) {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [end - 12, end], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EZ.whip,
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        opacity: 1 - p,
+        filter: p > 0.02 ? `blur(${(p * 8).toFixed(1)}px)` : undefined,
+        transform: `translateY(${(-14 * p).toFixed(1)}px)`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 // Headline 1–2 baris via Row (blur-in per kata + re-center otomatis).
 // Kata muncul staggered 5 frame (≈167ms) dengan EZ.amOut — sesuai
 // referensi (kata demi kata, pop kecil). Glow halus di belakang headline
 // berdenyut pelan supaya area tengah tidak pernah mati total.
+// M3 (v6 — fase HIDUP headline): underline emas digambar di bawah
+// headline (30f, power2.out, mulai saat kata terakhir ~70% masuk),
+// lalu titik glow emas bolak-balik (ping-pong 60f) di sepanjang
+// underline selama sisa beat — gerakan kontinu di area tengah.
 function Headline({
   lines,
   start,
@@ -174,8 +220,19 @@ function Headline({
   const frame = useCurrentFrame();
   const glow = 0.08 + 0.05 * ((Math.sin(frame / 24) + 1) / 2);
   const lineH = fontSize + 16;
+  const lastWords = lines[lines.length - 1].length;
+  const drawStart = start + 8 + (lines.length - 1) * 10 + (lastWords - 1) * 5 + 8;
+  const drawP = interpolate(frame, [drawStart, drawStart + 30], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EZ.power2Out,
+  });
+  // titik glow ping-pong di sepanjang underline (periode 60f)
+  const pingPhase = (((frame - drawStart - 30) % 60) + 60) % 60 / 60;
+  const pingX = pingPhase < 0.5 ? pingPhase * 2 : 2 - pingPhase * 2;
+  const dotX = pingX * (952 - 16);
   return (
-    <div style={{ position: "relative", width: 952, height: lines.length * lineH }}>
+    <div style={{ position: "relative", width: 952, height: lines.length * lineH + 18 }}>
       <div
         style={{
           position: "absolute",
@@ -206,6 +263,34 @@ function Headline({
           gap={18}
         />
       ))}
+      {/* underline emas (M3) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: lines.length * lineH + 6,
+          width: 952 * drawP,
+          height: 5,
+          borderRadius: 3,
+          background: "#FFD166",
+          boxShadow: "0 0 14px rgba(255,209,102,0.7)",
+          opacity: drawP,
+        }}
+      />
+      {drawP >= 1 && (
+        <div
+          style={{
+            position: "absolute",
+            left: dotX,
+            top: lines.length * lineH + 2,
+            width: 13,
+            height: 13,
+            borderRadius: "50%",
+            background: "#FFD166",
+            boxShadow: "0 0 16px rgba(255,209,102,1)",
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -214,8 +299,10 @@ type DiagramKind = "browser" | "envelope" | "triangle" | "checklist" | "check";
 
 // Diagram garis tipis putih (stroke 3) ala figure teknis. Draw-in:
 // garis "digambar" progresif selama 20 frame (strokeDashoffset 1→0,
-// EZ.amOut), lalu opacity berdenyut pelan (breathe 0.55–0.75) supaya
-// diagram tetap hidup tanpa mengubah bentuknya.
+// EZ.power2Out), lalu opacity berdenyut pelan (breathe 0.55–0.75).
+// M4 (v6 — fase HIDUP diagram): titik tracer emas mengorbit keliling
+// diagram (perimeter persegi viewBox, siklus 60f) setelah draw-in
+// selesai — diagram tidak pernah diam total.
 function LineDiagram({
   kind,
   size = 150,
@@ -231,7 +318,7 @@ function LineDiagram({
   const draw = interpolate(frame, [start + 8, start + 28], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EZ.amOut,
+    easing: EZ.power2Out,
   });
   const breathe = 0.6 + 0.2 * ((Math.sin(frame / 12) + 1) / 2);
   const stroke = dark ? "#231400" : "#FFFFFF";
@@ -245,8 +332,31 @@ function LineDiagram({
     strokeDasharray: draw < 1 ? 1 : undefined,
     strokeDashoffset: 1 - draw,
   };
+  // tracer: orbit persegi (8,8)-(112,112), perimeter 416, siklus 60f
+  const tPhase = (((frame - start - 28) % 60) + 60) % 60 / 60;
+  const dist = tPhase * 416;
+  let tx = 8;
+  let ty = 8;
+  if (dist < 104) {
+    tx = 8 + dist;
+    ty = 8;
+  } else if (dist < 208) {
+    tx = 112;
+    ty = 8 + (dist - 104);
+  } else if (dist < 312) {
+    tx = 112 - (dist - 208);
+    ty = 112;
+  } else {
+    tx = 8;
+    ty = 112 - (dist - 312);
+  }
+  const tracerOp = interpolate(frame, [start + 28, start + 36], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" style={{ flexShrink: 0, opacity: breathe }}>
+    <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size} viewBox="0 0 120 120" style={{ flexShrink: 0, opacity: breathe }}>
       {kind === "browser" && (
         <g {...g}>
           <rect x="8" y="14" width="104" height="88" rx="10" />
@@ -287,7 +397,18 @@ function LineDiagram({
           <path d="M38 62 l16 16 l28 -32" />
         </g>
       )}
-    </svg>
+      </svg>
+      {/* titik tracer emas mengorbit diagram (M4) */}
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 120 120"
+        style={{ position: "absolute", inset: 0, opacity: tracerOp }}
+      >
+        <circle cx={tx} cy={ty} r={7} fill="rgba(255,209,102,0.35)" />
+        <circle cx={tx} cy={ty} r={4} fill="#FFD166" />
+      </svg>
+    </div>
   );
 }
 
@@ -341,7 +462,13 @@ function DiagramNote({ text, start }: { text: string; start: number }) {
 }
 
 // Kartu checklist putih ala figure teknis referensi (bukan kartu HP besar).
+// M5 (v6 — fase HIDUP kartu): sheen sweep diagonal (gradien putih/emas
+// sangat samar) melintasi kartu tiap ~120 frame — kartu tidak pernah
+// diam total di tengah beat yang panjang.
 function StepCard({ children, start }: { children: React.ReactNode; start: number }) {
+  const frame = useCurrentFrame();
+  const sheenPhase = (((frame - start - 40) % 120) + 120) % 120 / 120;
+  const sheenX = -300 + sheenPhase * (952 + 600);
   return (
     <Pop start={start} delay={30}>
       <div
@@ -352,8 +479,22 @@ function StepCard({ children, start }: { children: React.ReactNode; start: numbe
           padding: "30px 36px",
           boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
           boxSizing: "border-box",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            top: -40,
+            bottom: -40,
+            left: sheenX,
+            width: 160,
+            background: "linear-gradient(105deg, transparent, rgba(255,209,102,0.14), transparent)",
+            transform: "skewX(-12deg)",
+            pointerEvents: "none",
+          }}
+        />
         {children}
       </div>
     </Pop>
@@ -395,13 +536,16 @@ function CheckTick() {
 // karakter yang berlabuh di kiri bawah). Fade-in pakai opacity SAJA:
 // JANGAN dibungkus Pop — transform di Pop membuat Pop jadi containing
 // block sehingga bubble absolute jatuh di luar layar.
+// M8 (v6 — fase HIDUP bubble): masuk dengan back.out(1.7), lalu breathe
+// scale ±1.5% (sin/40) supaya bubble tidak diam total.
 function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number; delay?: number }) {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [start + delay, start + delay + 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EZ.amOut,
+    easing: backOut17,
   });
+  const breathe = 1 + 0.015 * Math.sin(frame / 40);
   return (
     <div
       style={{
@@ -415,6 +559,8 @@ function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number;
         padding: "18px 26px",
         boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
         opacity: p,
+        transform: `scale(${(p * breathe).toFixed(4)})`,
+        transformOrigin: "left bottom",
       }}
     >
       <div style={{ color: "#111114", fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{text}</div>
@@ -435,17 +581,18 @@ function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number;
   );
 }
 
-// Karakter berlabuh di sepertiga bawah, kiri. Tinggi tampil 620px
-// (~32% tinggi frame) — sesuai referensi (narator di lower third).
+// Karakter berlabuh di sepertiga bawah, kiri. Tinggi tampil 784px
+// (M6, v6 — dulu 620px) supaya swap mulut terlihat jelas (v5: mulut
+// sub-pixel di skala kecil). Karakter Wildan 2D tetap di lower third.
 function Narrator({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: "absolute", left: 64, bottom: 0, height: 620, display: "flex", alignItems: "flex-end" }}>
+    <div style={{ position: "absolute", left: 64, bottom: 0, height: 784, display: "flex", alignItems: "flex-end" }}>
       {children}
     </div>
   );
 }
 
-const CHAR_SIZE = 620 / 1400; // 0.443
+const CHAR_SIZE = 784 / 1400; // 0.56
 
 // Huruf kode referral: pop satu-satu (EZ.amOut, stagger 9 frame) + glow
 // berdenyut halus. Tanpa spring — sesuai tempo referensi yang tegas.
@@ -472,7 +619,7 @@ function CodeLetters({
         const p = interpolate(frame, [start + delayBase + i * 9, start + delayBase + i * 9 + 14], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-          easing: EZ.amOut,
+          easing: backOut17,
         });
         const sc = interpolate(p, [0, 0.7, 1], [0.2, 1.14, 1]);
         const y = interpolate(p, [0, 1], [50, 0]);
@@ -510,7 +657,7 @@ function Beat1() {
   const stampP = interpolate(frame, [60, 74], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EZ.amOut,
+    easing: backOut17,
   });
   const stampScale = interpolate(stampP, [0, 0.6, 1], [2.2, 0.92, 1]);
   const ringScale = interpolate(frame, [60, 90], [1, 1.9], {
@@ -604,17 +751,17 @@ function Beat2() {
             <CheckTick />
             <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>buka shifter.io/web-proxy</span>
           </CardRow>
-          <CardRow start={start} delay={52}>
+          <CardRow start={start} delay={overlapStart(40, 1, 12)}>
             <CheckTick />
             <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>ketik muse.ai</span>
           </CardRow>
-          <CardRow start={start} delay={64}>
+          <CardRow start={start} delay={overlapStart(40, 2, 12)}>
             <CheckTick />
             <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>
               pilih <b>Singapore</b> 🇸🇬 — biar lepas waiting list
             </span>
           </CardRow>
-          <CardRow start={start} delay={76}>
+          <CardRow start={start} delay={overlapStart(40, 3, 12)}>
             <div
               style={{
                 flex: 1,
@@ -661,16 +808,16 @@ function Beat3() {
               ✉️ email kamu
             </span>
           </CardRow>
-          <CardRow start={start} delay={52}>
+          <CardRow start={start} delay={overlapStart(40, 1, 12)}>
             <div style={{ flex: 1, background: "#1D4ED8", color: "#fff", textAlign: "center", fontSize: 48, fontWeight: 900, padding: "24px", borderRadius: 20 }}>
               Continue →
             </div>
           </CardRow>
-          <CardRow start={start} delay={64}>
+          <CardRow start={start} delay={overlapStart(40, 2, 12)}>
             <span style={{ flex: 1, border: "3px solid #16205C", borderRadius: 20, padding: "24px 28px", fontSize: 44, color: "#888" }}>Nama</span>
             <span style={{ flex: 1, border: "3px solid #16205C", borderRadius: 20, padding: "24px 28px", fontSize: 44, color: "#888" }}>Tanggal lahir</span>
           </CardRow>
-          <CardRow start={start} delay={76}>
+          <CardRow start={start} delay={overlapStart(40, 3, 12)}>
             <div style={{ flex: 1, background: "#1D4ED8", color: "#fff", textAlign: "center", fontSize: 48, fontWeight: 900, padding: "24px", borderRadius: 20 }}>
               Continue lagi →
             </div>
@@ -698,7 +845,7 @@ function Beat4() {
   const reliefT = interpolate(local, [goBackAt, goBackAt + 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EZ.amSym,
+    easing: EZ.power3InOut,
   });
   const shakeAmp = interpolate(local, [15, 40, goBackAt], [0, 5, 3], {
     extrapolateLeft: "clamp",
@@ -715,7 +862,8 @@ function Beat4() {
   const errOp = interpolate(reliefT, [0, 1], [1, 0]);
   const errScale = interpolate(reliefT, [0, 1], [1, 0.94]);
   const okOp = interpolate(reliefT, [0, 1], [0, 1]);
-  const okScale = interpolate(reliefT, [0, 0.7, 1], [0.94, 1.04, 1]);
+  // M7: pill sukses masuk dengan elastic.out (osilasi meluruh) — momen lega.
+  const okScale = 0.8 + 0.2 * elasticOut(reliefT);
   return (
     <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "150px 64px 0" }}>
       <FigLabel text="FIG. 04 — AUTH ERROR" />
@@ -776,6 +924,11 @@ function Beat4() {
                 transform: `scale(${okScale})`,
               }}
             >
+              {/* M5b (v6): pill sukses TIDAK boleh diam — sheen sweep tiap
+                  60f + glow pulse, karena di fase lega (f779-858) tidak
+                  ada headline/diagram/kartu lain yang bergerak di tengah.
+                  QA probe 2 menemukan 18 frame statis di sini (f783-798)
+                  sebelum perbaikan ini. */}
               <div
                 style={{
                   background: "#1A9E54",
@@ -784,9 +937,23 @@ function Beat4() {
                   fontWeight: 900,
                   padding: "26px 48px",
                   borderRadius: 999,
-                  boxShadow: "0 16px 40px rgba(26,158,84,0.5)",
+                  boxShadow: `0 16px 40px rgba(26,158,84,${0.35 + 0.15 * ((Math.sin(local / 12) + 1) / 2)})`,
+                  position: "relative",
+                  overflow: "hidden",
                 }}
               >
+                <div
+                  style={{
+                    position: "absolute",
+                    top: -20,
+                    bottom: -20,
+                    left: -200 + ((((local - goBackAt) % 60) + 60) % 60) / 60 * 900,
+                    width: 120,
+                    background: "linear-gradient(105deg, transparent, rgba(255,255,255,0.35), transparent)",
+                    transform: "skewX(-12deg)",
+                    pointerEvents: "none",
+                  }}
+                />
                 ✓ Berhasil masuk!
               </div>
             </div>
@@ -821,10 +988,15 @@ function Beat5() {
             <CheckTick />
             <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>Login ulang di aplikasi Muse</span>
           </CardRow>
-          <CardRow start={start} delay={52}>
+          <CardRow start={start} delay={overlapStart(40, 1, 12)}>
             <CheckTick />
-            <span style={{ color: "#16205C", fontSize: 42, fontWeight: 700, lineHeight: 1.4 }}>
-              buka aplikasi / web Muse <b style={{ color: "#FF5CA8" }}>di luar Shifter.io</b>
+            {/* M10 (v6): dulu baris ini wrap 2 baris tidak sengaja
+                (fontSize 42, teks kepanjangan). Sekarang 2 baris
+                SENGAJA, rapi: baris 1 netral, baris 2 penekanan pink. */}
+            <span style={{ color: "#16205C", fontSize: 42, fontWeight: 700, lineHeight: 1.35 }}>
+              buka aplikasi / web Muse
+              <br />
+              <b style={{ color: "#FF5CA8" }}>di luar Shifter.io</b>
             </span>
           </CardRow>
         </StepCard>
@@ -888,8 +1060,9 @@ function Beat7() {
   const code = "L3LAXJ";
   if (local < 180) {
     return (
-      <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "150px 64px 0" }}>
-        <FigLabel text="FIG. 07 — UC BROWSER" />
+      <BeatExit end={1380}>
+        <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "150px 64px 0" }}>
+          <FigLabel text="FIG. 07 — UC BROWSER" />
         <Headline lines={[["GAGAL?", "COBA"], ["UC", "BROWSER"]]} start={start} fontSize={96} />
         <div style={{ marginTop: 16 }}>
           <LineDiagram kind="browser" size={150} start={start} />
@@ -902,13 +1075,13 @@ function Beat7() {
               <CheckTick />
               <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>buka UC Browser</span>
             </CardRow>
-            <CardRow start={start} delay={52}>
+            <CardRow start={start} delay={overlapStart(40, 1, 12)}>
               <CheckTick />
               <span style={{ color: "#16205C", fontSize: 46, fontWeight: 800 }}>
                 langsung buka <b>muse.ai</b> 📱
               </span>
             </CardRow>
-            <CardRow start={start} delay={64}>
+            <CardRow start={start} delay={overlapStart(40, 2, 12)}>
               <CheckTick />
               <span style={{ color: "#16205C", fontSize: 42, fontWeight: 700, lineHeight: 1.4 }}>daftar seperti biasa, tanpa trik</span>
             </CardRow>
@@ -917,7 +1090,8 @@ function Beat7() {
         <Narrator>
           <MasCharacter pose="wave" size={CHAR_SIZE} enter={start} exitAt={1380} />
         </Narrator>
-      </AbsoluteFill>
+        </AbsoluteFill>
+      </BeatExit>
     );
   }
   const subStart = start + 180;
@@ -995,13 +1169,43 @@ export const TutorialMuse: React.FC = () => {
       <style>{`@font-face{font-family:'Anton';src:url(${staticFile("fonts/Anton-Regular.ttf")}) format('truetype');font-weight:400;font-style:normal;font-display:swap;}`}</style>
       <GridBackground />
       <Audio src={staticFile("voiceover.mp3")} />
-      {frame < 210 && <Beat1 />}
-      {frame >= 210 && frame < 450 && <Beat2 />}
-      {frame >= 450 && frame < 660 && <Beat3 />}
-      {frame >= 660 && frame < 870 && <Beat4 />}
-      {frame >= 870 && frame < 1020 && <Beat5 />}
-      {frame >= 1020 && frame < 1200 && <Beat6 />}
-      {frame >= 1200 && <Beat7 />}
+      {/* M2: tiap beat dibungkus BeatExit — 12 frame terakhir blur-out
+          + naik + fade (whip), bukan hard cut mentah seperti v5. */}
+      {frame < 210 && (
+        <BeatExit end={210}>
+          <Beat1 />
+        </BeatExit>
+      )}
+      {frame >= 210 && frame < 450 && (
+        <BeatExit end={450}>
+          <Beat2 />
+        </BeatExit>
+      )}
+      {frame >= 450 && frame < 660 && (
+        <BeatExit end={660}>
+          <Beat3 />
+        </BeatExit>
+      )}
+      {frame >= 660 && frame < 870 && (
+        <BeatExit end={870}>
+          <Beat4 />
+        </BeatExit>
+      )}
+      {frame >= 870 && frame < 1020 && (
+        <BeatExit end={1020}>
+          <Beat5 />
+        </BeatExit>
+      )}
+      {frame >= 1020 && frame < 1200 && (
+        <BeatExit end={1200}>
+          <Beat6 />
+        </BeatExit>
+      )}
+      {frame >= 1200 && (
+        <BeatExit end={1560}>
+          <Beat7 />
+        </BeatExit>
+      )}
     </AbsoluteFill>
   );
 };

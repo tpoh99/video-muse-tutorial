@@ -1,7 +1,7 @@
 import { Composition } from "remotion";
 import { MasCharacter, MasHead } from "./Character";
 
-// Reference sheet karakter "versi Mas" ala Tinton Setiawan — dipakai untuk
+// Reference sheet karakter Wildan (v6) — dipakai untuk
 // verifikasi visual sebelum render episode (sesuai skill
 // persistent_character_video). Background terang polos ala Tinton.
 // Komposisi ini HANYA alat bantu; workflow GitHub hanya me-render TutorialMuse.
@@ -23,10 +23,10 @@ export const CharacterSheet: React.FC = () => {
       }}
     >
       <div style={{ fontSize: 64, fontWeight: 900, color: "#111111", letterSpacing: 1 }}>
-        KARAKTER v5 — VERSI MAS
+        KARAKTER v6 — WILDAN
       </div>
       <div style={{ fontSize: 34, fontWeight: 700, color: "#E86A1C", marginTop: 14 }}>
-        ala Tinton • lebih ganteng • jelas cowok
+        ala Wildan • hoodie biru • mata kiri lebar, kanan setengah terpejam
       </div>
 
       <div style={{ display: "flex", gap: 30, marginTop: 60 }}>
