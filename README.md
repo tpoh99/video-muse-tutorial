@@ -1,18 +1,23 @@
-# Tutorial Daftar Muse AI — Video v8 (Remotion, Claude-level)
+# Tutorial Daftar Muse AI — Video v10 (Remotion, Claude-level)
 
 Video vertikal 1080x1920, 52 detik, suara COWOK Indonesia (Helio, avocado_v2:MAI_03).
 Isi: daftar Muse tanpa VPN via Shifter.io (Singapore), Auth Error → Go Back,
 login ulang, redeem kode referral **L3LAXJ**, fallback UC Browser.
-Naskah SAMA seperti v5/v6/v7 (`naskah-v8.txt`, isi sama). Voiceover cowok Helio
-v7 DIPAKAI LAGI di v8 (45,72 detik, `public/voiceover.mp3`, chunk base64
+Naskah SAMA seperti v5/v6/v7 (`naskah-v9.txt`, isi sama). Voiceover cowok Helio
+v7 DIPAKAI LAGI di v8/v9/v10 (45,72 detik, `public/voiceover.mp3`, chunk base64
 `public/voiceover.mp3.b64.part00` … `part09`, 10 chunk — decode dulu sebelum
 render, lihat workflow; JANGAN glob `part*`, repo masih berisi part10 basi).
-Yang BARU di v8 (perbaikan setelah REWATCH PENUH video Wildan 12:57-13:06
-WIB + koreksi Mas 13:10 WIB): badan utuh SELALU crossed (lengan
-disilangkan), kotak HOST kepala-saja HANYA di 2 kartu terakhir (FIG.06 +
-FIG.07A), pembuka 0-3 detik tanpa karakter, dan mulut SINKRON NARASI
-(hanya buka saat voiceover bersuara, diam saat narasi diam) — lihat
-`motion-rules.md` (M13–M16) dan `character-bible.md`.
+Yang BARU di v10 (perintah Mas 14:15 WIB "ambil tokohnya dr yg tampilan
+cm kotak" + "betulkan matanya ga usah merem sebelah gtu"): MASTER =
+KEPALA HOST v8 — badan utuh crossed DIBANGUN DARI kepala master itu
+(kepala crossed diganti ke kepala master), jadi badan utuh dan HOST
+kini karakter yang sama persis (rambut besar bervolume + highlight
+abu-abu, alis sangat tebal, mata besar, hoodie biru, "muse") — lihat
+`motion-rules.md` (M18) dan `character-bible.md` (§C–§D). KEDUA MATA
+TERBUKA NORMAL, sama besar — mata merem sebelah sudah diperbaiki.
+Yang lain TETAP v8/v9: badan utuh SELALU crossed, kotak HOST HANYA di
+2 kartu terakhir (FIG.06 + FIG.07A), pembuka 0-3 detik tanpa karakter,
+mulut SINKRON NARASI — lihat `motion-rules.md` (M13–M16).
 
 ## Apa itu v6 — Claude-level, BUKAN animasi biasa
 
@@ -117,6 +122,32 @@ kotak HOST; mulut TERBUKA di f290 + f1070 (segmen bicara), TERTUTUP
 di f100 + f800 (jeda diam) — sinkron narasi, sesuai koreksi Mas
 13:10 WIB.
 
+## Hasil QA v9 (M17 — SATU IDENTITAS, perintah Mas 13:58 WIB)
+
+- Kepala HOST v9 = crop dari crossed.png (x142-475, y78-530, scale
+  1.41593 Lanczos) — rambut/alis/mata/kulit/hoodie/"muse" IDENTIK
+  dengan badan utuh: sampel kulit pipi (250,198,152) vs (250,199,152),
+  dahi (245,194,151) vs (246,194,152), rambut (36,36,36) sama persis.
+  Bukti visual: `qa/qa-v9-consistency-side-by-side.jpg` +
+  `character/reference-sheet-wildan-v9.png`.
+- Patch mulut HOST v9 = crossed-mouth.png di-scale faktor sama:
+  (311,357), 212x156, swap_outside_px = 0, oval tepat di tengah patch
+  (417,435); dicek visual `qa/qa-v9-head-mouth-zoom.jpg`.
+- Probe HOST f1020-1380 (metode sama seperti v8): FULL 1.507 /
+  66,39% / max run 35; CENTER 2.187 / 71,43% / 33 — vs v8 perbaikan
+  1.499 / 65,55% / 35 dan 2.183 / 71,43% / 33: selisih < 1 poin,
+  TIDAK ADA regresi.
+- Verifikasi visual per still (render lokal, `qa/stills-v9/`): f50
+  FIG.01 tanpa karakter; f250 FIG.02 badan utuh CROSSED (render ulang
+  kode v8 di mesin yang sama = pixel-identik 0.0 dengan v9, jadi
+  FIG.01-05 TIDAK BERUBAH); f800 FIG.04 crossed, mulut TERTUTUP (jeda
+  f792-808); f1070 FIG.06 kotak HOST dengan kepala crop baru, mulut
+  TERBUKA oval "o" (segmen bicara); f1100 HOST, mulut TERTUTUP.
+- `tsc --noEmit`: 0 error (di `remotion/` dan di `github-push/`).
+- Reference sheet `CharacterSheet` (frame 20): judul + subjudul
+  diperbaiki ke v9 ("satu identitas • mulut sinkron narasi" — teks v8
+  "mulut tidak bergerak" di sheet itu SALAH dan sudah dibetulkan).
+
 Komposisi Remotion: `TutorialMuse` — 1560 frame, 30 fps.
 
 Voiceover: `public/voiceover.mp3` — di repo disimpan sebagai base64 text
@@ -125,14 +156,45 @@ dipecah jadi chunk ~100 KB (`public/voiceover.mp3.b64.part00` …
 HANYA part00–part09 secara eksplisit, JANGAN glob `part*` — repo masih
 berisi part10 basi dari v3/v6.
 
+## Hasil QA v10 (M18 — MASTER = KEPALA HOST, perintah Mas 14:15 WIB)
+
+- Badan utuh crossed v10 = kepala master HOST (paste, disejajarkan
+  lewat pupil: scale 1.0077, offset (-1,24)); kedua mata terbuka
+  normal, sama besar — tidak ada lagi mata merem sebelah. Bukti
+  visual: `qa/qa-v10-consistency-side-by-side.jpg` (zoom mata/alis
+  crossed vs HOST sama persis) + `character/reference-sheet-wildan-v10.png`.
+- Patch mulut crossed v10 (334,502), 150×110, centroid oval
+  (408,557); patch mulut HOST v10 (301,451), 212×156, centroid oval
+  (406,529); swap_outside_px = 0 di keduanya; patch HANYA elips di
+  sekitar oval (swap_inside turun dari ~26000 ke ~5000 px — tidak ada
+  flicker kulit). Dicek visual `qa/qa-v10-crossed-mouth-zoom.jpg` +
+  `qa/qa-v10-head-mouth-zoom.jpg` (oval "o" bersih, tanpa seam).
+- Garis putih badan: 30 px nyaris-putih di y640-1150 (sisa
+  anti-alias, bukan garis); sol sepatu putih di y>1150 memang detail
+  karakter.
+- Probe HOST f1020-1380 (metode sama seperti v8/v9): FULL 1.497 /
+  65,55% / max run 35; CENTER 2.186 / 71,43% / 33 — vs v9 1.507 /
+  66,39% / 35 dan 2.187 / 71,43% / 33: selisih < 1 poin, TIDAK ADA
+  regresi. Probe f0-450: FULL 1.724 / 67,79% / 42; CENTER 3.184 /
+  66,44% / 41 — vs v8 perbaikan 1.68 / 69,13% / 42 dan 3.142 /
+  67,11% / 41: selisih < 2 poin, TIDAK ADA regresi.
+- Verifikasi visual per still (render lokal, `qa/still-v10-f*.png`):
+  f50 FIG.01 tanpa karakter; f250 FIG.02 badan utuh CROSSED, mulut
+  TERTUTUP (fase siklus 14); f800 FIG.04 crossed, mulut TERTUTUP
+  (jeda f792-808); f1070 FIG.06 kotak HOST, mulut TERBUKA oval "o"
+  (segmen bicara); f1100 HOST, mulut TERTUTUP (fase siklus 12).
+  Kedua mata terbuka normal di semua still — tidak ada lagi mata
+  merem sebelah.
+- `tsc --noEmit`: 0 error (di `remotion/` dan di `github-push/`).
+
 ## Render di GitHub Actions (gratis, disarankan)
 
 1. Buka tab **Actions** di repo ini.
-2. Pilih workflow **Render Tutorial Muse v8**.
+2. Pilih workflow **Render Tutorial Muse v10**.
 3. Klik **Run workflow** (bisa ganti nama file output kalau mau,
-   default `tutorial-daftar-muse-ai-L3LAXJ-v8.mp4`).
+   default `tutorial-daftar-muse-ai-L3LAXJ-v10.mp4`).
 4. Tunggu sampai selesai, lalu download MP4 dari **Artifacts**
-   (`tutorial-muse-v8`, retention 7 hari).
+   (`tutorial-muse-v10`, retention 7 hari).
 
 Repo ini public, jadi menit GitHub Actions-nya unlimited (gratis).
 Satu render video ini kira-kira 2–4 menit (pengalaman render v3/v4/v5/v6/v7).

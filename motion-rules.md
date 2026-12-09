@@ -1,4 +1,4 @@
-# Aturan Gerak — Video Tutorial v8 (Claude-level + rewatch penuh)
+# Aturan Gerak — Video Tutorial v10 (Claude-level + master = kepala HOST)
 
 Perintah Mas 2026-12-09 12:40 WIB (v8): mulut harus sinkron narasi —
 jangan bicara saat narasi diam. Perintah Mas 12:44 WIB (v8): video Wildan
@@ -10,8 +10,11 @@ mulut: mulut BERGERAK seperti ngobrol, sinkron narasi (temuan browser
 "tidak pernah bergerak" SALAH — browser nonton mute). Format tetap:
 1080×1920, 30 fps,
 1560 frame, ~52 detik, naskah sama seperti v5/v6/v7; voiceover cowok
-Helio v7 45,72 detik DIPAKAI LAGI di v8 (jangan regenerate).
+Helio v7 45,72 detik DIPAKAI LAGI di v8/v9/v10 (jangan regenerate).
 Karakter v8: crossed-only + HOST 2 beat terakhir — lihat `character-bible.md`.
+Karakter v9: SATU IDENTITAS (M17) — kepala HOST = crop dari crossed.png.
+Karakter v10: MASTER = KEPALA HOST (M18) — badan utuh DIBANGUN DARI
+kepala master HOST; kedua mata terbuka normal (koreksi Mas 14:15 WIB).
 
 ## 0. Perubahan v8 (M13–M16) — PERBAIKAN setelah rewatch penuh
 
@@ -21,6 +24,18 @@ Karakter v8: crossed-only + HOST 2 beat terakhir — lihat `character-bible.md`.
 | M14 | DUA FORMAT, PETA BARU TERVERIFIKASI: BADAN UTUH crossed di FIG.01/02/03/04/05/07B; kotak HOST kepala-saja HANYA di FIG.06 + FIG.07A (2 kartu padat terakhir); FIG.01 tanpa karakter 0-90f (~0-3 detik). Peta inferensi v8 pertama (HOST di FIG.02/03/05/07A) DIBATALKAN. | `Composition.tsx` (peta per beat) + `HostBox` di `Character.tsx`. |
 | M15 | Garis putih di badan DIHAPUS: crossed.png baru 5 px nyaris-putih di region badan (sisa anti-alias, bukan garis). Celana abu-abu, tanda "muse" di pipi, earpiece biru. | `github-push/public/poses/crossed.png` (satu-satunya pose). |
 | M16 | SpeechBubble kembali ke kiri (dekat karakter badan) di semua beat badan utuh; tidak ada bubble di beat HOST. Prop `right` tidak dipakai. | `Composition.tsx` (Beat1/2/4/7B). |
+
+## 0b. Perubahan v9 (M17) — SATU IDENTITAS KARAKTER
+
+| # | Aturan | Implementasi |
+|---|---|---|
+| M17 | SATU IDENTITAS (perintah Mas 13:58 WIB "karakter ga konsisten"): kepala HOST HARUS BERASAL DARI crossed.png yang sama — crop kepala + leher + kerah (x142-475, y78-530), upscale Lanczos 1.41593 ke 640x640, JANGAN generate ulang wajahnya. Patch mulut HOST = crossed-mouth.png di-scale faktor sama: (311,357), 212x156, swap_outside_px = 0. Arah hadap, warna kulit, hoodie, earpiece, tulisan "muse" otomatis sama karena satu sumber piksel. Verifikasi visual berdampingan SEBELUM laporan (bukan sesudah). | `character/build_v9_head.py`, `Character.tsx` (`HEAD_MOUTH_PATCH`), `public/heads/normal.png` + `normal-mouth.png` (baru), bukti `qa/qa-v9-consistency-side-by-side.jpg` + `character/reference-sheet-wildan-v9.png`. Yang diperbaiki vs v8: (1) rambut HOST: bervolume + highlight abu-abu -> pendek rata seperti crossed; (2) alis HOST jauh lebih tebal -> sedang seperti crossed; (3) mata HOST besar berkilau -> kiri bulat / kanan setengah terpejam seperti crossed; (4) wajah HOST depan chibi lebar -> 3/4 menghadap kanan seperti crossed; (5) telinga HOST besar -> kecil seperti crossed; (6) tulisan "muse" HOST lebih besar -> ukuran/posisi sama seperti crossed. |
+
+## 0c. Perubahan v10 (M18) — MASTER = KEPALA HOST + MATA DIBETULKAN
+
+| # | Aturan | Implementasi |
+|---|---|---|
+| M18 | MASTER = KEPALA HOST (perintah Mas 14:15 WIB "ambil tokohnya dr yg tampilan cm kotak", screenshot FIG.07 UC BROWSER): kepala HOST v8 = master (rambut hitam BESAR bervolume + highlight abu-abu, wajah depan, alis SANGAT tebal, mata besar berkilau). Arah v9 SALAH (kepala HOST di-crop dari crossed berambut pendek rata) — v10 membaliknya: badan utuh crossed DIBANGUN DARI kepala master itu; kepala crossed diganti ke kepala master, disejajarkan lewat pupil (scale 1.0077, offset (-1,24), crop hanya sampai dagu/leher supaya tidak ada garis potong ganda di kerah). KOREKSI MATA 14:15 WIB ("betulkan matanya ga usah merem sebelah gtu"): KEDUA MATA TERBUKA NORMAL, sama besar — mata kanan setengah terpejam di master v8 diperbaiki via media.generate_image (yang lain tidak diubah). Patch mulut HANYA elips di sekitar oval (bukan rect penuh) — hidung/"muse"/kulit tidak ikut tertukar, swap_inside turun dari ~26000 ke ~5000 px, swap_outside_px = 0. Latar dihapus flood-fill + erosi alpha 1px (bunuh halo terang tepi siluet; garis putih badan 30 px di y640-1150, sol sepatu putih di y>1150 memang detail karakter). Verifikasi visual berdampingan SEBELUM laporan. | `character/build_v10.py`, `Character.tsx` (`MOUTH_PATCH` (334,502), `HEAD_MOUTH_PATCH` (301,451)), `public/poses/crossed.png` + `crossed-mouth.png` (baru), `public/heads/normal.png` + `normal-mouth.png` (baru, mata diperbaiki), bukti `qa/qa-v10-consistency-side-by-side.jpg` + `character/reference-sheet-wildan-v10.png` + `qa/qa-v10-*-mouth-zoom.jpg`. |
 
 ## 1. Prinsip yang ditiru PERSIS dari referensi (tetap dari v5)
 

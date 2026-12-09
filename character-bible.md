@@ -1,4 +1,15 @@
-# Character Bible — v8 "WILDAN REWATCH PENUH"
+# Character Bible — v10 "MASTER = KEPALA HOST"
+
+> v10 (perintah Mas 14:15 WIB "ambil tokohnya dr yg tampilan cm kotak",
+> screenshot FIG.07 UC BROWSER): master karakter = kepala HOST v8
+> (rambut hitam BESAR bervolume + highlight abu-abu, wajah depan, alis
+> SANGAT tebal, mata besar berkilau). v9 SALAH ARAH (kepala HOST di-crop
+> dari crossed berambut pendek rata) — v10 membaliknya: badan utuh
+> crossed DIBANGUN DARI kepala master HOST. KOREKSI MATA 14:15 WIB:
+> "betulkan matanya ga usah merem sebelah gtu" — KEDUA MATA TERBUKA
+> NORMAL, sama besar; mata kanan setengah terpejam di master v8 sudah
+> diperbaiki. Ciri mata merem sebelah yang selama ini dianggap ciri
+> Wildan itu SALAH.
 
 > REWATCH PENUH 2026-12-09 12:57-13:06 WIB (browser, reel 3647924238698984
 > ditonton berulang kali, pause tiap 1-4 detik). Temuan ini MENGGANTIKAN
@@ -51,32 +62,54 @@
 | FIG.07A UC Browser (1200-1380f) | HOST kepala-saja | Kartu padat kedua dari 2 kartu terakhir (setara segmen 9, kartu kesimpulan) |
 | FIG.07B CTA (1380-1560f) | Badan utuh CROSSED | Penutup kembali presenter (bukan kartu) |
 
-## C. Pose badan — HANYA crossed
+## C. Pose badan — HANYA crossed (v10: dibangun dari kepala master)
 
 - Satu file: `public/poses/crossed.png` (640×1280, transparan).
-  Diregenerate dari crossed v7: wajah diputar sedikit ke kamera
-  (3/4 ringan, dulu profil samping penuh), celana abu-abu (dulu navy
-  gelap), tanda "muse" di pipi kiri, earpiece biru di telinga kanan.
-  Lengan disilangkan, hoodie biru terang, alis sangat tebal, mata
-  asimetris (kiri lebar, kanan setengah terpejam), mulut garis tertutup.
+  Di-generate dari kepala master HOST (media-generation-crossed-v10),
+  lalu KEPALANYA DIGANTI ke kepala master (paste, disejajarkan lewat
+  pupil: scale 1.0077, offset (-1,24); crop hanya sampai dagu/leher
+  supaya tidak ada garis potong ganda di kerah). Wajah depan/3-4
+  ringan, rambut hitam BESAR bervolume + highlight abu-abu, alis
+  SANGAT tebal, KEDUA MATA TERBUKA NORMAL sama besar, celana abu-abu,
+  tanda "muse" di pipi kiri, earpiece biru di telinga kanan.
+  Lengan disilangkan, hoodie biru terang, mulut garis tertutup.
 - Background dihapus flood-fill (thresh 60 — latar render gradien
-  abu-abu 217-235): transparan 71,3%, bbox x142-475 y78-1215.
-- Garis putih di badan: 5 px nyaris-putih di region y>640 (sisa
-  anti-alias tepi, bukan garis) — praktis 0.
+  abu-abu 225-235) + erosi alpha 1px (bunuh halo terang tepi siluet).
+- Garis putih di badan: 30 px nyaris-putih di region y640-1150
+  (sisa anti-alias tepi, bukan garis) — praktis 0. Sol sepatu putih
+  di y>1150 memang detail karakter, bukan cacat.
 - Pose lain (wave/point/shrug/thumbsup/chest) DIHAPUS dari staging;
   patch mulut terbuka crossed DIPERTAHANKAN (diukur ulang untuk
-  crossed baru: centroid (377,385), patch (302,330), 150×110,
-  swap_outside_px = 0, dicek visual qa-crossed-swap-zoom.png).
+  crossed v10: centroid (408,557), patch (334,502), 150×110,
+  swap_outside_px = 0, dicek visual qa/qa-v10-crossed-mouth-zoom.jpg;
+  patch hanya elips di sekitar oval — tidak ada flicker kulit).
 
-## D. Kepala HOST — normal saja
+## D. Kepala HOST — MASTER (v10, bukan crop dari crossed)
 
-- Satu file: `public/heads/normal.png` (640×640, transparan).
-  Teks pipi "3MKZ61" yang ikut tergenerate di v8 pertama DIGANTI
-  "muse" (rewatch penuh memastikan tanda di referensi berbunyi
-  "muse"). Earpiece teal, mulut garis tertutup, alis sangat tebal.
-- Kepala shock/relief DIHAPUS dari staging — HOST selalu ekspresi
-  normal/tegas; patch mulut normal DIPERTAHANKAN (120×90,
-  (352,494), swap_outside_px = 0, dicek visual qa-head-swap-zoom.png).
+- Satu file: `public/heads/normal.png` (640×640, transparan) =
+  kepala HOST v8 yang matanya diperbaiki via media.generate_image
+  (mata kanan setengah terpejam -> kedua mata terbuka normal, sama
+  besar; yang lain tidak diubah). Dibangun oleh
+  `character/build_v10.py`.
+- Ciri master: rambut hitam BESAR bervolume + highlight abu-abu
+  menyapu ke samping, wajah depan chibi, alis SANGAT tebal miring
+  tajam, mata besar berkilau (kini keduanya terbuka normal), tanda
+  "muse" di pipi kiri, earpiece biru/teal di telinga kanan, kerah
+  hoodie biru.
+- Badan utuh memakai KEPALA YANG SAMA (paste kepala master) — jadi
+  rambut/alis/mata/kulit/hoodie/"muse" IDENTIK dengan badan utuh.
+  Bukti: sampel kulit pipi crossed vs head (246,194,152) vs
+  (245,193,151) — selisih ±1; visual berdampingan
+  `qa/qa-v10-consistency-side-by-side.jpg` (zoom mata/alis crossed
+  vs HOST sama persis) dan reference sheet
+  `character/reference-sheet-wildan-v10.png`.
+- Patch mulut HOST v10: `public/heads/normal-mouth.png` 212×156 di
+  (301,451) — dari varian mulut-terbuka kepala master; centroid
+  oval (406,529) tepat di tengah patch; swap_outside_px = 0; dicek
+  visual `qa/qa-v10-head-mouth-zoom.jpg` (oval "o" bersih, tanpa
+  seam, tulisan "muse" utuh; patch hanya elips di sekitar oval).
+- Kepala shock/relief tetap DIHAPUS dari staging — HOST selalu
+  ekspresi normal/tegas.
 
 ## E. Mulut — SINKRON NARASI (koreksi Mas 13:10 WIB)
 
