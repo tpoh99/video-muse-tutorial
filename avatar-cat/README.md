@@ -35,3 +35,6 @@ tidak cocok dengan bulu aslinya.
   browser GitHub ke branch `avatar-cat-animations`, path
   `avatar-cat/public/cat-head.jpg`, sebelum workflow di-run.
   Tanpa file ini render akan gagal (gambar tidak ketemu).
+- `avatar-cat/package-lock.json` juga belum ada di repo (187 KB, melebihi
+  batas argumen API) — workflow memakai `npm install` sebagai gantinya
+  (dependensi ter-pin exact, jadi tetap deterministik).
