@@ -2,116 +2,156 @@ import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { EZ } from "./mograph_kit";
 
 // ---------------------------------------------------------------------------
-// Karakter narator v7 — KARAKTER WILDAN SAMPING / 3-4 PROFILE.
-// Perintah Mas 2026-12-09 12:03 WIB: "jangan menghadap depan" —
-// pose v6 (front-facing) DIBUANG, diganti pose samping/3-4 menghadap
-// kanan, semirip mungkin 1:1 dengan referensi Wildan.
+// Karakter narator v8 — DIPERBAIKI setelah REWATCH PENUH video Wildan
+// (browser, 2026-12-09 12:57-13:06 WIB, reel 3647924238698984 ditonton
+// berulang kali, pause tiap 1-4 detik). Temuan terverifikasi ini
+// MENGGANTIKAN semua catatan rewatch lama (05:38-05:42 WIB) dan
+// membatalkan peta format v8 pertama (yang masih inferensi):
 //
-// Karakter baru (lihat character/character-bible-wildan.md):
-// kartun 2D datar, hoodie biru, alis tebal miring ke bawah/dalam, mata
-// kiri lebar / mata kanan setengah terpejam, rambut hitam pendek rapi.
-// Gerakan TETAP setia referensi (cek frame-demi-frame):
-//   (a) mulut buka-tutup: 2 bentuk, swap generik pelan (siklus 36 frame:
-//       terbuka 14 frame, tertutup 22 frame), hard swap tanpa fade;
-//   (b) slide masuk/keluar antar beat (48px + fade);
-//   (c) ganti pose antar beat: crossfade 6 frame.
-//   TIDAK ADA bob, tilt, kedip, atau goyang — kepala/badan diam total.
+//   (1) BADAN UTUH = SELALU lengan disilangkan, di SEMUA beat badan
+//       utuh. TIDAK ADA wave, point, shrug, atau thumbsup di video
+//       Wildan. Karakter berdiri kiri bawah / tengah-kiri, menghadap
+//       kamera (sedikit 3/4), rambut hitam poni menyamping, alis SANGAT
+//       tebal miring ke bawah, mata sipit, ekspresi tegas/cemberut,
+//       mulut garis kecil tertutup, tanda kecil "muse" di pipi kiri,
+//       earpiece biru di telinga kanan, hoodie biru terang, celana
+//       abu-abu.
+//   (2) KOTAK HOST kepala-saja HANYA di 2 kartu terakhir (~38-58 detik,
+//       "LEMBAR 03 - KANDUNGAN", kartu SLS/ALKOHOL + kartu kesimpulan).
+//       Kotak ~1/5 lebar video, ~1/8 tinggi, border biru gelap, label
+//       "HOST" kuning kapital di kiri atas kotak. BUKAN di banyak beat.
+//   (3) AWAL video ~0-3 detik: TIDAK ADA karakter sama sekali
+//       (grid kosong).
+//   (4) MULUT BERGERAK SEPERTI NGOBROL, SINKRON NARASI — koreksi Mas
+//       13:10 WIB: "yakin mulut ga bergerak, bergerak seperti ngobrol
+//       lho, tp kan disesuaikan sm narasinya, pas narasinya ga ngmg
+//       ya diam". Mas menonton langsung DENGAN SUARA, jadi dia yang
+//       benar. Temuan browser rewatch ("mulut tidak pernah bergerak")
+//       SALAH — browser nonton dalam keadaan MUTE dan pause kasar
+//       tiap 1-4 detik, jadi gerakan mulut yang cepat/halus kelewat.
+//       Karena itu animasi mulut SINKRON NARASI DIPERTAHANKAN di v8
+//       (SPEECH_MAP dari v8 pertama, diukur dari voiceover Helio):
+//       mulut hanya buka saat voiceover bersuara, TERTUTUP TOTAL di
+//       16 jeda diam + ekor audio. Ini JUGA jawaban kritik Mas
+//       12:40 WIB ("masak narasi stop bicara gambar mu animasinya
+//       tetap bicara") — siklus 36f tetap yang lama sudah dibuang;
+//       yang dipakai sekarang peta bicara/diam terukur.
 //
-// MULUT TERBUKA — PATCH (metode v5, diulang untuk karakter baru):
-// Varian terbuka hasil generate_image BUKAN pixel-identik (re-render
-// penuh: mata/rambut bergeser tipis). Patch 150x110 px dari varian
-// terbuka ditempel ke pose tertutup asli. Centroid mulut diukur dengan
-// detektor blob gelap (bukan mean diff seluruh wajah — mean diff
-// mendarat di dagu/leher/hoodie, patch pertama SALAH, sudah diperbaiki
-// dan dicek visual: swap menampilkan oval "o" bersih, 0 px berubah di
-// luar patch — terverifikasi per pose, script:
-// character/make_mouth_patches.py).
-// v7 (SIDE / 3-4 PROFILE — bukan menghadap depan):
-//   - crossed:  centroid (376,373) patch (301,318) swap_in 931 px
-//   - wave:     centroid (366,367) patch (291,312) swap_in 856 px
-//   - chest:    centroid (418,365) patch (343,310) swap_in 933 px
-//   - shrug:    centroid (381,371) patch (306,316) swap_in 722 px
-//   - thumbsup: centroid (369,364) patch (294,309) swap_in 811 px
-//   - point:    centroid (365,368) patch (290,313) swap_in 967 px
-//   swap_outside_px = 0 untuk semua pose.
-// Pose (PNG transparan 640x1280, background dihapus flood-fill karena
-// latar render abu-abu seragam #E8E8E8 — rembg OOM di VM 6GB):
-//   wave, chest, crossed, shrug, thumbsup, point + stand=alias chest.
+// PETA FORMAT BARU (Composition.tsx) mengikuti logika referensi:
+// badan utuh crossed di sebagian besar beat; HOST kepala-saja HANYA
+// di 2 beat kartu padat terakhir (FIG.06 kode + FIG.07A kartu UC
+// Browser — dua kartu terakhir sebelum penutup, setara segmen 8-9
+// Wildan); beat pembuka tanpa karakter ~3 detik pertama; penutup
+// FIG.07B kembali badan utuh crossed.
+//
+// POSE BADAN: HANYA crossed (lengan disilangkan). File pose lain
+// (wave/point/shrug/thumbsup/chest) DIHAPUS dari staging — tapi patch
+// mulut terbuka crossed DIPERTAHANKAN (diukur ulang untuk crossed
+// baru, centroid (377,385), patch (302,330)). Yang membedakan antar
+// beat hanya posisi/ukuran, bukan pose.
+//   crossed.png (v8 baru, diregenerate dari crossed v7): wajah
+//   diputar sedikit ke kamera (3/4 ringan), celana abu-abu (dulu
+//   navy gelap), tanda "muse" di pipi kiri, earpiece biru di telinga
+//   kanan, lengan disilangkan, mulut garis tertutup. Background
+//   dihapus flood-fill (thresh 60 — latar render gradien abu-abu
+//   217-235, bukan seragam): transparan 71,3%, bbox x142-475 y78-1215.
+//   Garis putih di badan: 5 px nyaris-putih di region y>640 (sisa
+//   anti-alias tepi, bukan garis) — praktis 0.
+// KEPALA HOST: heads/normal.png (v8 baru): teks pipi "3MKZ61" yang
+// ikut tergenerate di v8 pertama DIGANTI "muse" (sesuai rewatch penuh
+// — tanda di referensi memang berbunyi "muse"), earpiece teal,
+// mulut garis tertutup. Kepala lain (shock/relief) DIHAPUS dari
+// staging — HOST selalu ekspresi normal/tegas; patch mulut normal
+// DIPERTAHANKAN (centroid (412,539), patch (352,494), swap_outside 0).
+// Gerakan TETAP setia referensi: kepala/badan DIAM TOTAL dalam satu
+// pose, slide masuk/keluar antar beat (48px + fade). TIDAK ADA bob,
+// tilt, kedip, goyang. Satu-satunya gerakan wajah: mulut sinkron
+// narasi (SPEECH_MAP di bawah).
 // ---------------------------------------------------------------------------
 
-const POSE_FILES = {
-  wave: "poses/wave.png",
-  point: "poses/point.png",
-  shrug: "poses/shrug.png",
-  thumbsup: "poses/thumbsup.png",
-  chest: "poses/chest.png",
-  crossed: "poses/crossed.png",
-  stand: "poses/chest.png",
-} as const;
+// Segmen BICARA voiceover Helio (frame @30fps), diukur langsung dari
+// remotion/public/voiceover.mp3 (45.72 dtk, ffmpeg silencedetect
+// noise=-35dB d=0.25) — v8 pertama. Mulut hanya buka di dalam segmen
+// ini; di luar segmen (16 jeda + ekor f1372-1560) TERTUTUP TOTAL.
+// Jeda diam: f94-107, f176-192, f306-319, f381-397, f481-492, f576-595,
+// f659-671, f721-733, f767-781, f792-808, f905-921, f964-977,
+// f1056-1066, f1130-1150, f1224-1237, f1325-1339; diam akhir f1372-1560.
+// Di DALAM segmen bicara, mulut buka-tutup siklus pendek 22f
+// (12 buka / 10 tutup), fase dihitung dari awal segmen — tiap ucapan
+// mulai dengan mulut terbuka.
+export const SPEECH_MAP: Array<[number, number]> = [
+  [0, 94],
+  [107, 176],
+  [192, 306],
+  [319, 381],
+  [397, 481],
+  [492, 576],
+  [595, 659],
+  [671, 721],
+  [733, 767],
+  [781, 792],
+  [808, 905],
+  [921, 964],
+  [977, 1056],
+  [1066, 1130],
+  [1150, 1224],
+  [1237, 1325],
+  [1339, 1372],
+];
 
-// Varian mulut-terbuka sebagai PATCH KECIL (150x110 px, crop dari
-// varian terbuka) — BUKAN gambar utuh. Menumpuk dua gambar utuh yang
-// sama membuat piksel tepi semi-transparan ter-blend ganda dan
-// berkedip halus saat swap (v5: 55 px di luar mulut berubah >25;
-// setelah patch: 0 px). Patch hanya menutupi area mulut (wajah
-// interior, alpha ~254 → dipaksa 255 di dalam patch, 0 di luar),
-// jadi swap tidak menyentuh satu piksel pun di luar mulut.
-// x0/y0 = sudut kiri-atas patch dalam koordinat PNG 640x1280.
-// Keenam pose punya patch dan dapat mulut bergerak (stand = alias chest).
-const MOUTH_PATCHES: Partial<
-  Record<keyof typeof POSE_FILES, { src: string; x0: number; y0: number }>
-> = {
-  crossed: { src: "poses/crossed-mouth.png", x0: 301, y0: 318 },
-  wave: { src: "poses/wave-mouth.png", x0: 291, y0: 312 },
-  shrug: { src: "poses/shrug-mouth.png", x0: 306, y0: 316 },
-  point: { src: "poses/point-mouth.png", x0: 290, y0: 313 },
-  thumbsup: { src: "poses/thumbsup-mouth.png", x0: 294, y0: 309 },
-  chest: { src: "poses/chest-mouth.png", x0: 343, y0: 310 },
-};
+// Kembalikan [startSegmen, sedangBicara?]. Di luar segmen -> [0, false].
+export function speechState(frame: number): [number, boolean] {
+  for (const [s, e] of SPEECH_MAP) {
+    if (frame >= s && frame < e) return [s, true];
+  }
+  return [0, false];
+}
+
+// Siklus mulut DI DALAM segmen bicara: 22f (12 buka / 10 tutup).
+const SPEECH_MOUTH_CYCLE = 22;
+const SPEECH_MOUTH_OPEN = 12;
+
+export function mouthOpenAt(frame: number): boolean {
+  const [segStart, speaking] = speechState(frame);
+  if (!speaking) return false;
+  return (frame - segStart) % SPEECH_MOUTH_CYCLE < SPEECH_MOUTH_OPEN;
+}
+
+// Pose badan: HANYA crossed. Satu file, satu pose, semua beat.
+const POSE_FILE = "poses/crossed.png";
+// Patch mulut terbuka crossed (diukur ulang untuk crossed v8 baru —
+// centroid (377,385), patch (302,330), 150x110; swap_outside_px = 0,
+// dicek visual qa-crossed-swap-zoom.png: oval "o" bersih, tanpa seam).
+const MOUTH_PATCH = { src: "poses/crossed-mouth.png", x0: 302, y0: 330 };
 const PATCH_W = 150;
 const PATCH_H = 110;
 const POSE_W = 640;
 const POSE_H = 1280;
 
-export type CharacterPose = keyof typeof POSE_FILES;
-export type CharacterMood = "happy" | "shock" | "relief";
+// Kepala chibi HOST (v8, PNG transparan 640x640) — ekspresi normal/tegas.
+const HEAD_FILE = "heads/normal.png";
+// Patch mulut terbuka kepala (v8 pertama, masih valid — kepala baru
+// hanya ganti teks pipi, posisi mulut sama): 120x90.
+const HEAD_MOUTH_PATCH = { src: "heads/normal-mouth.png", x0: 352, y0: 494 };
+const HEAD_PATCH_W = 120;
+const HEAD_PATCH_H = 90;
+const HEAD_SIZE = 640;
 
-// Siklus mulut (frame): terbuka 14 frame, tertutup 22 frame.
-// Swap generik ala referensi — tidak sinkron dengan kata narasi.
-const MOUTH_CYCLE = 36;
-const MOUTH_OPEN_FRAMES = 14;
-
-// Kotak karakter (size=1): 700 x 1400 — rasio gambar 640x1280 (1:2).
+// Kotak karakter badan (size=1): 700 x 1400 — rasio gambar 640x1280.
 const BOX_W = 700;
 const BOX_H = 1400;
 
 export function MasCharacter({
-  mood = "happy",
-  pose = "stand",
   size = 1,
   enter = 0,
   exitAt = Infinity,
-  reliefT = 0,
 }: {
-  mood?: CharacterMood;
-  pose?: CharacterPose;
   size?: number;
   enter?: number;
   exitAt?: number;
-  reliefT?: number;
 }) {
   const frame = useCurrentFrame();
 
-  // MULUT: hard swap 2 bentuk (tanpa fade — seperti referensi yang
-  // menukar bentuk garis datar <-> oval "o"). Fase dihitung dari `enter`
-  // supaya tiap kemunculan pose memulai siklusnya sendiri.
-  const mouthPatch = MOUTH_PATCHES[pose];
-  const mouthPhase = (((frame - enter) % MOUTH_CYCLE) + MOUTH_CYCLE) % MOUTH_CYCLE;
-  const mouthOpen = Boolean(mouthPatch) && mouthPhase < MOUTH_OPEN_FRAMES;
-
-  // SLIDE MASUK: geser naik 48px + fade-in, 12 frame, EZ.amOut.
-  // (Bukan fade + naik 8px seperti draf v5 pertama — referensi menggeser
-  // seluruh karakter masuk/keluar antar beat.)
   const enterP = interpolate(frame, [enter, enter + 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -119,8 +159,6 @@ export function MasCharacter({
   });
   const slideInY = interpolate(enterP, [0, 1], [48, 0]);
 
-  // SLIDE KELUAR: geser turun 48px + fade-out, 10 frame terakhir
-  // sebelum hard cut (exitAt = akhir beat). Tanpa exitAt = tidak keluar.
   const hasExit = Number.isFinite(exitAt);
   const exitP = hasExit
     ? interpolate(frame, [exitAt - 10, exitAt], [1, 0], {
@@ -135,9 +173,6 @@ export function MasCharacter({
       })
     : 0;
 
-  // TIDAK ADA bob, TIDAK ADA tilt — posisi pixel-identik dalam satu pose
-  // (kecuali slide masuk/keluar). Satu-satunya perubahan di dalam beat
-  // adalah swap mulut.
   return (
     <div
       style={{
@@ -162,13 +197,8 @@ export function MasCharacter({
           filter: "blur(10px)",
         }}
       />
-      {/* Gambar mulut-tertutup (dasar). Saat mulut terbuka, PATCH
-          mulut-terbuka ditumpuk persis di atas area mulut — patch
-          berasal dari gambar pose yang SAMA (hanya mulutnya yang
-          diganti), jadi swap tidak menggeser satu piksel pun di luar
-          mulut. */}
       <Img
-        src={staticFile(POSE_FILES[pose])}
+        src={staticFile(POSE_FILE)}
         style={{
           width: "100%",
           height: "100%",
@@ -177,72 +207,127 @@ export function MasCharacter({
           filter: "drop-shadow(0 18px 28px rgba(0,0,0,0.45))",
         }}
       />
-      {mouthPatch && (
-        <Img
-          src={staticFile(mouthPatch.src)}
-          style={{
-            position: "absolute",
-            left: `${(mouthPatch.x0 / POSE_W) * 100}%`,
-            top: `${(mouthPatch.y0 / POSE_H) * 100}%`,
-            width: `${(PATCH_W / POSE_W) * 100}%`,
-            height: `${(PATCH_H / POSE_H) * 100}%`,
-            display: "block",
-            opacity: mouthOpen ? 1 : 0,
-          }}
-        />
-      )}
+      {/* MULUT SINKRON NARASI (koreksi Mas 13:10 WIB): patch oval "o"
+          hanya tampil saat voiceover bersuara (mouthOpenAt). */}
+      <Img
+        src={staticFile(MOUTH_PATCH.src)}
+        style={{
+          position: "absolute",
+          left: `${(MOUTH_PATCH.x0 / POSE_W) * 100}%`,
+          top: `${(MOUTH_PATCH.y0 / POSE_H) * 100}%`,
+          width: `${(PATCH_W / POSE_W) * 100}%`,
+          height: `${(PATCH_H / POSE_H) * 100}%`,
+          display: "block",
+          opacity: mouthOpenAt(frame) ? 1 : 0,
+        }}
+      />
     </div>
   );
 }
 
-// Ganti pose dengan crossfade 6 frame (pose lama memudar, pose baru masuk).
-// Dipakai saat pose berubah DI DALAM satu beat (mis. FIG.01 wave -> crossed,
-// FIG.04 shrug -> thumbsup). Di luar jendela crossfade, hanya satu pose
-// yang dirender. Slide keluar (exitAt) diteruskan ke kedua pose.
-export function MasCharacterSwap({
-  poseA,
-  poseB,
-  swapAt,
-  size = 1,
+// ---------------------------------------------------------------------------
+// Format (B): kotak HOST kanan bawah — kepala chibi saja.
+// Dipakai HANYA di 2 beat kartu padat terakhir (FIG.06 + FIG.07A).
+// Ukuran box 300px (26% lebar frame 1080 ≈ 281px di screenshot asli,
+// dibulatkan 300 agar kepala terbaca). Posisi: kanan 64, bawah 120 —
+// di bawah kartu (kartu berakhir ~1350), tidak menabrak CTA.
+// Box: navy #0A1E3A senada background, border tipis terang, radius 36,
+// label HOST krem kecil di kiri atas DALAM box. Kepala DIAM TOTAL;
+// gerakan: slide box masuk/keluar + mulut sinkron narasi.
+// ---------------------------------------------------------------------------
+const HOST_BOX = 300;
+
+export function HostBox({
   enter = 0,
   exitAt = Infinity,
 }: {
-  poseA: CharacterPose;
-  poseB: CharacterPose;
-  swapAt: number;
-  size?: number;
   enter?: number;
   exitAt?: number;
 }) {
   const frame = useCurrentFrame();
-  const t = interpolate(frame, [swapAt, swapAt + 6], [0, 1], {
+
+  const enterP = interpolate(frame, [enter, enter + 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: EZ.amOut,
   });
+  const slideInY = interpolate(enterP, [0, 1], [48, 0]);
+  const hasExit = Number.isFinite(exitAt);
+  const exitP = hasExit
+    ? interpolate(frame, [exitAt - 10, exitAt], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
+  const slideOutY = hasExit
+    ? interpolate(frame, [exitAt - 10, exitAt], [0, 48], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
+
   return (
-    <div style={{ position: "relative", width: BOX_W * size, height: BOX_H * size }}>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - t }}>
-        <MasCharacter pose={poseA} size={size} enter={enter} exitAt={exitAt} />
+    <div
+      style={{
+        position: "absolute",
+        right: 64,
+        bottom: 120,
+        width: HOST_BOX,
+        height: HOST_BOX,
+        borderRadius: 36,
+        border: "3px solid rgba(255,255,255,0.55)",
+        background: "#0A1E3A",
+        overflow: "hidden",
+        opacity: enterP * exitP,
+        transform: `translateY(${slideInY + slideOutY}px)`,
+        boxShadow: "0 18px 40px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          left: 16,
+          top: 12,
+          fontSize: 20,
+          fontWeight: 800,
+          letterSpacing: 4,
+          color: "#E8D9A8",
+          zIndex: 2,
+        }}
+      >
+        HOST
       </div>
-      <div style={{ position: "absolute", inset: 0, opacity: t }}>
-        <MasCharacter pose={poseB} size={size} enter={swapAt} exitAt={exitAt} />
+      <div style={{ position: "absolute", inset: 0 }}>
+        <Img
+          src={staticFile(HEAD_FILE)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+        {/* MULUT SINKRON NARASI (koreksi Mas 13:10 WIB): patch oval "o"
+            hanya tampil saat voiceover bersuara (mouthOpenAt). */}
+        <Img
+          src={staticFile(HEAD_MOUTH_PATCH.src)}
+          style={{
+            position: "absolute",
+            left: `${(HEAD_MOUTH_PATCH.x0 / HEAD_SIZE) * 100}%`,
+            top: `${(HEAD_MOUTH_PATCH.y0 / HEAD_SIZE) * 100}%`,
+            width: `${(HEAD_PATCH_W / HEAD_SIZE) * 100}%`,
+            height: `${(HEAD_PATCH_H / HEAD_SIZE) * 100}%`,
+            display: "block",
+            opacity: mouthOpenAt(frame) ? 1 : 0,
+          }}
+        />
       </div>
     </div>
   );
 }
 
-// Mini kepala untuk reference sheet: crop lingkaran dari gambar wave.
-// Statis (tanpa bob) — reference sheet adalah lembar still.
+// Mini kepala untuk reference sheet: kepala chibi v8 (bukan crop pose).
 export function MasHead({
-  mood = "happy",
   size = 1,
   enter = 0,
-  reliefT = 0,
 }: {
-  mood?: CharacterMood;
   size?: number;
   enter?: number;
-  reliefT?: number;
 }) {
   const frame = useCurrentFrame();
   const enterP = interpolate(frame, [enter, enter + 10], [0, 1], {
@@ -266,7 +351,7 @@ export function MasHead({
       }}
     >
       <Img
-        src={staticFile(POSE_FILES.wave)}
+        src={staticFile(HEAD_FILE)}
         style={{
           width: "100%",
           height: "auto",

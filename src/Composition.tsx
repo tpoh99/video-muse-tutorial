@@ -1,5 +1,5 @@
 import React from "react";
-import { MasCharacter, MasCharacterSwap } from "./Character";
+import { HostBox, MasCharacter } from "./Character";
 import { backOut17, elasticOut, EZ, overlapStart, Row } from "./mograph_kit";
 import {
   AbsoluteFill,
@@ -19,6 +19,11 @@ const DUR = 1560;
 const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 
 // ---------------------------------------------------------------------------
+// v8 — CLAUDE-LEVEL + DUA FORMAT + MULUT SINKRON NARASI.
+// Perintah Mas 2026-12-09 08:35 (v6/v7) + 12:40 WIB (v8: mulut harus
+// sinkron narasi — jangan bicara saat narasi diam) + 12:44 WIB (v8:
+// video Wildan punya DUA format karakter — kepala-saja-HOST DAN badan
+// utuh — jangan buang salah satu; peta per beat di bawah, INFERENSI).
 // v7 — CLAUDE-LEVEL (bukan animasi biasa). Perintah Mas 2026-12-09 08:35:
 // v5 "animasi biasa aja ga seperti claude" / "acak adut". v6 memakai
 // skill kinetic-mograph-master (Claude Thought playbook + keyframe
@@ -48,8 +53,27 @@ const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 //       TIDAK bergerak — frame tetap fully static ala Wildan.
 //   M10 FIG.05 baris 2 diperbaiki (dulu wrap 2 baris tidak sengaja).
 //   M11 Transisi antar beat: exit whip (M2) + blur-in masuk beat baru.
-//   M12 Mulut: siklus 36f (14 buka / 22 tutup), hard swap, sama
-//       seperti referensi.
+//   M12 Mulut: siklus 36f (14 buka / 22 tutup), hard swap tanpa
+//       sinkron kata — bikin mulut bicara saat narasi diam (kritik
+//       Mas 12:40 WIB). M12 hanya sejarah, jangan dipakai.
+//   M13 Mulut SINKRON NARASI (v8, koreksi Mas 13:10 WIB — mulut
+//       memang bergerak seperti ngobrol, disesuaikan narasi; temuan
+//       browser "tidak pernah bergerak" SALAH karena nonton mute):
+//       mulut hanya buka saat voiceover bersuara — SPEECH_MAP 17
+//       segmen bicara (diukur silencedetect dari voiceover Helio);
+//       di 16 jeda + ekor f1372-1560 mulut TERTUTUP. Di dalam segmen:
+//       siklus 22f (12 buka / 10 tutup), fase dari awal segmen.
+//   M14 DUA FORMAT karakter — PETA BARU TERVERIFIKASI (rewatch penuh
+//       12:57-13:06 WIB, menggantikan peta inferensi v8 pertama):
+//       BADAN UTUH crossed di FIG.01/02/03/04/05/07B; kotak HOST
+//       kepala-saja HANYA di FIG.06 + FIG.07A (2 kartu padat terakhir,
+//       setara segmen 8-9 Wildan); FIG.01 tanpa karakter 0-90f
+//       (~0-3 detik, grid kosong seperti pembuka Wildan).
+//   M15 Garis putih badan DIHAPUS (v8): crossed.png baru 5 px
+//       nyaris-putih di region badan (sisa anti-alias, bukan garis).
+//   M16 SpeechBubble kembali ke kiri (dekat karakter badan) di semua
+//       beat badan utuh; tidak ada bubble di beat HOST (FIG.06/07A).
+//       Prop `right` tetap ada tapi TIDAK dipakai di v8 ini.
 //
 // YANG TETAP (dari v5, sesuai referensi Wildan — TIDAK DILANGGAR):
 //   - FRAME STATIS TOTAL: tidak ada kamera pan/zoom/tilt, tidak ada
@@ -59,8 +83,9 @@ const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 //   - Struktur beat FIG. 01-07, headline Anton raksasa, label cream,
 //     banner gold "JANGAN CLOSE!", diagram garis tipis, kartu checklist.
 //   - Naskah SAMA seperti v5/v6 (kode L3LAXJ); voiceover BARU v7: cowok (Helio).
-//   - Karakter: mulut 2 bentuk, mata tidak berkedip, kepala/badan diam,
-//     slide masuk/keluar + ganti pose antar beat saja.
+//   - Karakter: mulut sinkron narasi (M13, koreksi Mas 13:10 WIB),
+//     mata tidak berkedip, kepala/badan diam, slide masuk/keluar
+//     antar beat saja. Pose badan utuh SELALU crossed.
 // ---------------------------------------------------------------------------
 
 // 7 beat FIG — dipetakan ke timing narasi/voiceover yang sudah ada
@@ -538,7 +563,7 @@ function CheckTick() {
 // block sehingga bubble absolute jatuh di luar layar.
 // M8 (v6 — fase HIDUP bubble): masuk dengan back.out(1.7), lalu breathe
 // scale ±1.5% (sin/40) supaya bubble tidak diam total.
-function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number; delay?: number }) {
+function SpeechBubble({ text, start, delay = 0, right = false }: { text: string; start: number; delay?: number; right?: boolean }) {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [start + delay, start + delay + 12], [0, 1], {
     extrapolateLeft: "clamp",
@@ -550,7 +575,8 @@ function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number;
     <div
       style={{
         position: "absolute",
-        left: 400,
+        left: right ? undefined : 400,
+        right: right ? 400 : undefined,
         top: 1330,
         maxWidth: 380,
         background: "#FFFFFF",
@@ -560,14 +586,15 @@ function SpeechBubble({ text, start, delay = 0 }: { text: string; start: number;
         boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
         opacity: p,
         transform: `scale(${(p * breathe).toFixed(4)})`,
-        transformOrigin: "left bottom",
+        transformOrigin: right ? "right bottom" : "left bottom",
       }}
     >
       <div style={{ color: "#111114", fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{text}</div>
       <div
         style={{
           position: "absolute",
-          left: 36,
+          left: right ? undefined : 36,
+          right: right ? 36 : undefined,
           bottom: -12,
           width: 22,
           height: 22,
@@ -647,10 +674,10 @@ function CodeLetters({
 }
 
 // ---------------------------------------------------------------------------
-// FIG.01 — Hook (0–210): wave (salam) -> crossed (skeptis, lengan
-//   disilangkan) — v7: pose SAMPING/3-4, bukan depan.
-// disilangkan seperti karakter referensi saat menyatakan mitos).
-// Headline "SUSAH DAFTAR / MUSE AI?" + stamp WAITING LIST + pill solusi.
+// FIG.01 — Hook (0–210): badan utuh CROSSED saja (lengan disilangkan).
+// Rewatch penuh: pembuka Wildan ~0-3 detik TANPA karakter (grid kosong),
+// jadi crossed masuk di frame 90. Headline "SUSAH DAFTAR / MUSE AI?"
+// + stamp WAITING LIST + pill solusi.
 // ---------------------------------------------------------------------------
 function Beat1() {
   const frame = useCurrentFrame();
@@ -725,7 +752,7 @@ function Beat1() {
         <div style={{ color: "#fff", fontSize: 48, fontWeight: 700, marginTop: 30, opacity: 0.95 }}>Simpel, tanpa VPN ✨</div>
       </Pop>
       <Narrator>
-        <MasCharacterSwap poseA="wave" poseB="crossed" swapAt={45} size={CHAR_SIZE} enter={0} exitAt={210} />
+        <MasCharacter size={CHAR_SIZE} enter={90} exitAt={210} />
       </Narrator>
       <SpeechBubble text="Tenang, ada triknya!" start={start} delay={110} />
     </AbsoluteFill>
@@ -733,7 +760,8 @@ function Beat1() {
 }
 
 // ---------------------------------------------------------------------------
-// FIG.02 — Buka Shifter + Singapore (210–450). Pose: chest (presentasi).
+// FIG.02 — Buka Shifter + Singapore (210–450). v8 perbaikan: badan utuh
+// CROSSED (rewatch penuh: HOST hanya di 2 kartu terakhir, bukan di sini).
 // ---------------------------------------------------------------------------
 function Beat2() {
   const start = 210;
@@ -781,7 +809,7 @@ function Beat2() {
         </StepCard>
       </div>
       <Narrator>
-        <MasCharacter pose="chest" size={CHAR_SIZE} enter={start} exitAt={450} />
+        <MasCharacter size={CHAR_SIZE} enter={start} exitAt={450} />
       </Narrator>
       <SpeechBubble text="Pilih Singapore!" start={start} delay={90} />
     </AbsoluteFill>
@@ -789,7 +817,8 @@ function Beat2() {
 }
 
 // ---------------------------------------------------------------------------
-// FIG.03 — Email / nama / tanggal lahir (450–660). Pose: chest.
+// FIG.03 — Email / nama / tanggal lahir (450–660). v8 perbaikan: badan
+// utuh CROSSED (rewatch penuh: HOST hanya di 2 kartu terakhir).
 // ---------------------------------------------------------------------------
 function Beat3() {
   const start = 450;
@@ -826,15 +855,17 @@ function Beat3() {
         </StepCard>
       </div>
       <Narrator>
-        <MasCharacter pose="chest" size={CHAR_SIZE} enter={start} exitAt={660} />
+        <MasCharacter size={CHAR_SIZE} enter={start} exitAt={660} />
       </Narrator>
     </AbsoluteFill>
   );
 }
 
 // ---------------------------------------------------------------------------
-// FIG.04 — Auth Error (660–870). Pose: shrug (bingung) -> thumbsup (lega)
-// saat Go Back diklik (frame 765). Banner gold "JANGAN CLOSE!" ala
+// FIG.04 — Auth Error (660–870). Pose: CROSSED saja (rewatch penuh:
+// TIDAK ADA shrug/thumbsup di Wildan — karakter tetap lengan
+// disilangkan, yang berubah hanya kartu error -> sukses).
+// Banner gold "JANGAN CLOSE!" ala
 // banner "MASALAH BARU" referensi. Kartu error bergetar pelan + flash
 // merah, lalu morph ke hijau sukses (crossfade + scale, EZ.amSym).
 // ---------------------------------------------------------------------------
@@ -962,7 +993,7 @@ function Beat4() {
         </div>
       </div>
       <Narrator>
-        <MasCharacterSwap poseA="shrug" poseB="thumbsup" swapAt={start + goBackAt} size={CHAR_SIZE} enter={start} exitAt={870} />
+        <MasCharacter size={CHAR_SIZE} enter={start} exitAt={870} />
       </Narrator>
       {local > goBackAt && <SpeechBubble text="Jangan panik!" start={start + goBackAt} delay={4} />}
     </AbsoluteFill>
@@ -970,7 +1001,8 @@ function Beat4() {
 }
 
 // ---------------------------------------------------------------------------
-// FIG.05 — Login lagi (870–1020). Pose: thumbsup (berhasil masuk).
+// FIG.05 — Login lagi (870–1020). v8 perbaikan: badan utuh CROSSED
+// (rewatch penuh: HOST hanya di 2 kartu terakhir).
 // ---------------------------------------------------------------------------
 function Beat5() {
   const start = 870;
@@ -1003,14 +1035,16 @@ function Beat5() {
         </StepCard>
       </div>
       <Narrator>
-        <MasCharacter pose="thumbsup" size={CHAR_SIZE} enter={start} exitAt={1020} />
+        <MasCharacter size={CHAR_SIZE} enter={start} exitAt={1020} />
       </Narrator>
     </AbsoluteFill>
   );
 }
 
 // ---------------------------------------------------------------------------
-// FIG.06 — Redeem L3LAXJ (1020–1200). Pose: point (menunjuk kode).
+// FIG.06 — Redeem L3LAXJ (1020–1200). v8 perbaikan: format HOST
+// kepala-saja — ini kartu padat pertama dari 2 kartu terakhir
+// (setara segmen 8 Wildan, kartu SLS/ALKOHOL). Kartu kode jadi bintang.
 // ---------------------------------------------------------------------------
 function Beat6() {
   const start = 1020;
@@ -1041,15 +1075,15 @@ function Beat6() {
           </div>
         </Pop>
       </div>
-      <Narrator>
-        <MasCharacter pose="point" size={CHAR_SIZE} enter={start} exitAt={1200} />
-      </Narrator>
+      <HostBox enter={start} exitAt={1200} />
     </AbsoluteFill>
   );
 }
 
 // ---------------------------------------------------------------------------
-// FIG.07 — UC Browser + CTA (1200–1560). Pose: wave (salam penutup).
+// FIG.07 — UC Browser + CTA (1200–1560). Sub-beat A kartu cadangan ->
+// HOST (kartu padat kedua dari 2 kartu terakhir, setara segmen 9
+// Wildan, kartu kesimpulan); sub-beat B penutup -> badan utuh CROSSED.
 // Sub-beat A (1200–1380): fallback UC Browser. Sub-beat B (1380–1560):
 // hard cut ke CTA + kode besar. Narasi: "Kalau cara ini gagal, coba UC
 // Browser... Yuk, daftar sekarang!"
@@ -1088,9 +1122,8 @@ function Beat7() {
             </CardRow>
           </StepCard>
         </div>
-        <Narrator>
-          <MasCharacter pose="wave" size={CHAR_SIZE} enter={start} exitAt={1380} />
-        </Narrator>
+        {/* v8 M14 (perbaikan): sub-beat A kartu cadangan -> format HOST. */}
+        <HostBox enter={start} exitAt={1380} />
         </AbsoluteFill>
       </BeatExit>
     );
@@ -1125,7 +1158,7 @@ function Beat7() {
         <div style={{ color: "#fff", fontSize: 42, fontWeight: 700, marginTop: 20, opacity: 0.9 }}>muse.ai • Muse from Meta</div>
       </Pop>
       <Narrator>
-        <MasCharacter pose="wave" size={CHAR_SIZE} enter={subStart} exitAt={1560} />
+        <MasCharacter size={CHAR_SIZE} enter={subStart} exitAt={1560} />
       </Narrator>
       <SpeechBubble text="Yuk, daftar sekarang!" start={subStart} delay={40} />
     </AbsoluteFill>

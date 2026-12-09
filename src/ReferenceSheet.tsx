@@ -1,10 +1,11 @@
 import { Composition } from "remotion";
 import { MasCharacter, MasHead } from "./Character";
 
-// Reference sheet karakter Wildan (v7 — samping/3-4) — dipakai untuk
-// verifikasi visual sebelum render episode (sesuai skill
-// persistent_character_video). Background terang polos ala Tinton.
-// Komposisi ini HANYA alat bantu; workflow GitHub hanya me-render TutorialMuse.
+// Reference sheet karakter Wildan (v8 perbaikan — REWATCH PENUH
+// 12:57-13:06 WIB + koreksi Mas 13:10 WIB): badan utuh SELALU crossed
+// (lengan disilangkan), kepala-saja HOST hanya di 2 kartu terakhir,
+// mulut SINKRON NARASI. Komposisi ini HANYA alat bantu; workflow
+// GitHub hanya me-render TutorialMuse.
 export const CharacterSheet: React.FC = () => {
   return (
     <div
@@ -23,29 +24,23 @@ export const CharacterSheet: React.FC = () => {
       }}
     >
       <div style={{ fontSize: 64, fontWeight: 900, color: "#111111", letterSpacing: 1 }}>
-        KARAKTER v7 — WILDAN SAMPING
+        KARAKTER v8 — WILDAN
       </div>
       <div style={{ fontSize: 34, fontWeight: 700, color: "#E86A1C", marginTop: 14 }}>
-        ala Wildan • hoodie biru • mata kiri lebar, kanan setengah terpejam
+        crossed saja • HOST 2 kartu terakhir • mulut tidak bergerak
       </div>
 
       <div style={{ display: "flex", gap: 30, marginTop: 60 }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <MasCharacter mood="happy" pose="stand" size={0.4} enter={0} />
+          <MasCharacter size={0.4} enter={0} />
           <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
-            BERDIRI — SENYUM
+            BADAN UTUH — CROSSED
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <MasCharacter mood="happy" pose="wave" size={0.4} enter={0} />
+          <MasCharacter size={0.4} enter={0} />
           <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
-            LAMBAIAN — &quot;HAI&quot;
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <MasCharacter mood="shock" pose="crossed" size={0.4} enter={0} />
-          <div style={{ fontSize: 30, fontWeight: 900, color: "#111111", marginTop: 24 }}>
-            SKEPTIS — CROSS
+            SELALU CROSS — SEMUA BEAT
           </div>
         </div>
       </div>
@@ -62,16 +57,16 @@ export const CharacterSheet: React.FC = () => {
           alignItems: "center",
         }}
       >
-        <MasHead mood="happy" size={1.15} enter={0} />
+        <MasHead size={1.15} enter={0} />
         <div style={{ fontSize: 34, fontWeight: 900, color: "#111111", marginTop: 20 }}>
-          CLOSE-UP WAJAH
+          KEPALA HOST — FIG.06 + FIG.07A
         </div>
       </div>
 
       <div style={{ fontSize: 30, fontWeight: 700, color: "#555555", marginTop: 60, textAlign: "center", lineHeight: 1.5 }}>
-        Rambut spiky hitam • kemeja denim biru • jam tangan kiri
+        Rambut hitam poni menyamping • alis sangat tebal miring • tanda &quot;muse&quot; di pipi kiri
         <br />
-        Tanpa kacamata • tanpa beanie • tanpa robot
+        Earpiece biru • hoodie biru terang • celana abu-abu • mulut sinkron narasi
       </div>
     </div>
   );
