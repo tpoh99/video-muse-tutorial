@@ -1,12 +1,13 @@
-# Aturan Gerak — Video Tutorial v6 (Claude-level)
+# Aturan Gerak — Video Tutorial v7 (Claude-level)
 
+Perintah Mas 2026-12-09 12:03 WIB (v7): karakter "jangan menghadap depan",
+buat 1:1 samping/3-4 seperti referensi Wildan + voiceover cowok yang keren.
 Perintah Mas 2026-12-09: v5 "animasi biasa aja ga seperti claude" /
 "acak adut". v6 memakai skill kinetic-mograph-master (Claude Thought
 playbook + keyframe overlapping physics), GSAP easings, dan
 motion-graphic-by-dmvtkn BENAR-BENAR. Format tetap: 1080×1920, 30 fps,
-1560 frame, ~52 detik, voiceover & naskah sama seperti v5.
-Karakter diganti total: karakter Wildan baru (hoodie biru, 2D datar) —
-lihat `character-bible.md`.
+1560 frame, ~52 detik, naskah sama seperti v5/v6; voiceover BARU v7 cowok Helio 45,72 detik (v6: Aria cewek 49,36 detik).
+Karakter v7: Wildan SAMPING/3-4 (pose depan v6 dibuang) — lihat `character-bible.md`.
 
 ## 1. Prinsip yang ditiru PERSIS dari referensi (tetap dari v5)
 
@@ -41,7 +42,30 @@ lihat `character-bible.md`.
 | M11 | Transisi antar beat: exit whip (M2) + blur-in masuk beat baru (Row blur-in kata). Tidak ada black flash: beat lama tetap opaque saat keluar (hanya blur + naik + fade di wrapper-nya sendiri, bukan crossfade dua layer). | `BeatExit` + `TutorialMuse`. |
 | M12 | Mulut: siklus 36f (14 buka / 22 tutup), hard swap tanpa fade, tidak sinkron kata — sama seperti referensi. Patch mulut 150x110 per pose, 0 px berubah di luar mulut. | `Character.tsx` (`MOUTH_CYCLE`, `MOUTH_PATCHES` — centroid baru Wildan). |
 
-## 3. QA terukur (jujur, angka bukan perasaan)
+
+## QA v7 (diukur 2026-12-09, metode SAMA seperti v6: sampling 10 fps,
+threshold 0.15, full-frame + center-crop 50%)
+
+| Probe | v6 FULL / CENTER | **v7 FULL / CENTER** | mean_diff v7 (FULL / CENTER) |
+|---|---|---|---|
+| f0–450 (Beat1+2) | 12.08% / 12.08% | **12.08% / 12.75%** | 1.548 / 2.890 |
+| f660–1020 (Beat4+5) | 0.84% / 5.88% | **0.84% / 5.04%** | 1.631 / 2.634 |
+
+- `tsc --noEmit`: **0 error** (remotion/ dan github-push/src byte-identik).
+- JUJUR — run statis: probe 1 punya SATU run statis 18 frame sampel
+  beruntun di f333–f384 (FIG.02 paruh kedua, ~1,8 detik); probe 2 maks
+  1 frame (FULL) / 5 frame (CENTER, f816). Angka near_static v7 IDENTIK
+  dengan v6 (12,08% / 0,84%), jadi run f333–384 ini WARISAN v6, bukan
+  regresi v7 — klaim "0 frame statis" di laporan v6 tidak ter-reproduksi
+  dengan pengukuran ini. Perbaikan butuh gerak tambahan di FIG.02 akhir
+  (di luar brief v7: karakter + suara saja) — ditunda sebagai follow-up.
+- Contact sheet 2fps diperiksa visual: tidak ada black frame, tidak ada
+  teks terpotong, karakter v7 samping/3-4 tampil benar di semua beat,
+  swap wave→crossed terlihat, transisi beat bersih.
+- Voiceover v7 (Helio, cowok): 45,72 detik, 751.614 byte; chunk base64
+  10 bagian, round-trip decode terverifikasi byte-identik (cmp OK).
+
+## 3. QA terukur (jujur, angka bukan perasaan) (v6 — dipertahankan sebagai riwayat)
 
 Tool: `qa_and_audio_tools.py` (kinetic skill), sampling **10 fps**,
 threshold 0.15, full-frame + center-crop 50% — angka yang sama persis
@@ -71,7 +95,7 @@ dengan pengukuran v5, jadi bisa dibandingkan langsung:
 
 ## 4. Yang berubah vs v5 per scene
 
-- **FIG.01 (0–210):** karakter wave→crossed (Wildan baru, 784px);
+- **FIG.01 (0–210):** karakter wave→crossed (Wildan v7 samping/3-4, 784px);
   stamp "WAITING LIST?" masuk back.out(1.7); pill + bubble breathe;
   headline underline + dot; exit whip di f198–210.
 - **FIG.02 (210–450):** baris checklist overlap 70% (40/48/56/64);
@@ -80,10 +104,10 @@ dengan pengukuran v5, jadi bisa dibandingkan langsung:
   tracer, underline).
 - **FIG.04 (660–870):** morph error→sukses power3.inOut; pill sukses
   elastic.out + sheen 60f + glow pulse; banner gold tetap; shake +
-  flash merah tetap di fase error; shrug→thumbsup.
+  flash merah tetap di fase error; shrug→thumbsup (v7 samping/3-4).
 - **FIG.05 (870–1020):** baris 2 diperbaiki (M10); thumbsup Wildan.
 - **FIG.06 (1020–1200):** huruf kode L3LAXJ pop back.out(1.7)
-  satu-satu (stagger 9f); point Wildan menunjuk kanan.
+  satu-satu (stagger 9f); point Wildan v7 menunjuk kanan (samping/3-4).
 - **FIG.07A (1200–1380):** UC Browser, exit whip di f1368–1380.
 - **FIG.07B (1380–1560):** CTA + kode besar L3LAXJ, wave Wildan,
   bubble "Yuk, daftar sekarang!".
@@ -91,13 +115,16 @@ dengan pengukuran v5, jadi bisa dibandingkan langsung:
 ## 5. Karakter Wildan — ringkas (detail di character-bible.md)
 
 Kartun 2D datar, hoodie biru, alis tebal miring ke bawah/dalam, mata
-kiri lebar / mata kanan setengah terpejam, rambut hitam pendek rapi.
+kiri lebar / mata kanan setengah terpejam (crossed), rambut hitam pendek
+rapi. v7: SEMUA pose SAMPING / 3-4 menghadap kanan (bukan depan).
 6 pose + patch mulut per pose. Centroid mulut terukur (detektor blob
-gelap — BUKAN mean diff seluruh wajah, yang pernah salah mendarat di
-dagu/leher/hoodie dan sudah diperbaiki): crossed (322,358), wave
-(329,356), chest (320,353), shrug (320,355), thumbsup (319,357),
-point (288,349). Patch (x0,y0): crossed (247,303), wave (254,301),
-chest (245,298), shrug (245,300), thumbsup (244,302), point (213,294).
-swap_inside 1218–1768 px, swap_outside 0 px untuk semua pose.
-Background dihapus flood-fill (latar render abu-abu seragam #E8E8E8) —
-rembg OOM di VM 6GB, jadi tidak dipakai.
+gelap KOMPAK — aturan "blob terbesar" v6 SALAH di tampilan samping
+karena outline hitam membentuk satu jaringan raksasa ~3100px; sudah
+diperbaiki: pilih komponen kompak 80-600px, w<50, h<40, di zona mulut):
+crossed (376,373), wave (366,367), chest (418,365), shrug (381,371),
+thumbsup (369,364), point (365,368). Patch (x0,y0): crossed (301,318),
+wave (291,312), chest (343,310), shrug (306,316), thumbsup (294,309),
+point (290,313). swap_inside 722-967 px, swap_outside 0 px semua pose
+(terverifikasi visual: oval "o" muncul bersih di semua pose).
+Background dihapus flood-fill (latar render gradien abu-abu halus;
+shrug & point butuh threshold 60) — rembg OOM di VM 6GB.

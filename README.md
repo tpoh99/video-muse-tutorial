@@ -1,9 +1,9 @@
-# Tutorial Daftar Muse AI — Video v6 (Remotion, Claude-level)
+# Tutorial Daftar Muse AI — Video v7 (Remotion, Claude-level)
 
-Video vertikal 1080x1920, 52 detik, suara cewek Indonesia (Aria).
+Video vertikal 1080x1920, 52 detik, suara COWOK Indonesia (Helio, avocado_v2:MAI_03) — BARU di v7, ganti Aria (cewek) di v5/v6.
 Isi: daftar Muse tanpa VPN via Shifter.io (Singapore), Auth Error → Go Back,
 login ulang, redeem kode referral **L3LAXJ**, fallback UC Browser.
-Naskah & voiceover SAMA seperti v5 (`naskah-v6.txt`, isi sama dengan v5).
+Naskah SAMA seperti v5/v6 (`naskah-v7.txt`, isi sama). Voiceover BARU v7: cowok Helio, 45,72 detik, `public/voiceover.mp3` (chunk base64 `public/voiceover.mp3.b64.part00` … `part09`, 10 chunk — decode dulu sebelum render, lihat workflow).
 
 ## Apa itu v6 — Claude-level, BUKAN animasi biasa
 
@@ -14,14 +14,15 @@ keyframe overlapping physics), **GSAP easings**, dan
 **motion-graphic-by-dmvtkn** BENAR-BENAR — lihat `motion-rules.md`
 (12 aturan gerak berkode M1–M12 + hasil QA terukur).
 
-### Karakter BARU: Wildan (ganti total dari karakter 3D v5)
+### Karakter v7: Wildan SAMPING / 3-4 PROFILE (ganti pose depan v6)
 
-Mas 2026-12-09 08:40 WIB: karakter 3D lama "jelek", diganti —
-**"Samain persis karakter Wildan"** (reel 3647924238698984, Muhamad Wildan).
+Mas 2026-12-09 12:03 WIB: "jangan menghadap depan" — pose depan v6 DIBUANG, diganti pose **samping / 3-4 profile menghadap kanan**, semirip mungkin 1:1 dengan referensi Wildan (reel 3647924238698984, Muhamad Wildan).
 Karakter baru (bible: `character-bible.md`):
 
 - Kartun **2D datar** (bukan 3D Pixar), **hoodie biru**, rambut hitam
   pendek rapi, kulit sawo matang terang, celana + sepatu gelap.
+- **Tampilan SAMPING / 3-4, menghadap kanan** (ke arah konten) — BUKAN front-facing.
+  Wajah 3/4: satu telinga terlihat, hidung profil, kedua mata terlihat dari samping.
 - Alis tebal miring ke bawah/dalam; **mata kiri lebar, mata kanan
   setengah terpejam** (pose crossed — ciri khas yang terverifikasi
   dari analisis frame-by-frame referensi).
@@ -29,7 +30,8 @@ Karakter baru (bible: `character-bible.md`):
   (patch mulut 150x110, 0 piksel berubah di luar mulut — terverifikasi
   per pose).
 - 6 pose di `public/poses/` (PNG transparan 640x1280, background
-  dihapus flood-fill karena latar render abu-abu seragam #E8E8E8):
+  dihapus flood-fill; latar render gradien abu-abu halus, jadi shrug & point
+  butuh threshold 60 — lihat `character/make_mouth_patches.py`):
   `wave`, `chest`, `crossed` (signature, lengan disilangkan),
   `shrug`, `thumbsup`, `point` + patch `<pose>-mouth.png`.
 - Gerakan karakter TETAP setia referensi: mulut swap 36 frame

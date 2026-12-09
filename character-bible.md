@@ -1,11 +1,14 @@
-# Character Bible v6 — "KARAKTER WILDAN" (ganti karakter v5)
+# Character Bible v7 — "KARAKTER WILDAN SAMPING / 3-4" (ganti pose depan v6)
 
-> KEPUTUSAN MAS 2026-12-09 08:40 WIB: karakter 3D lama ("versi Mas", denim
-> biru, spiky) DIBUANG — Mas bilang jelek. Ganti dengan karakter yang
-> **semirip mungkin dengan karakter di video referensi Wildan**
-> (reel 3647924238698984, Muhamad Wildan, Muse AI Indonesia Community).
-> Karakter lama diarsipkan di `~/workspace/video-muse-tutorial-v5/`
-> (jangan dicampur ke v6).
+> KEPUTUSAN MAS 2026-12-09 12:03 WIB: "jangan menghadap depan" — pose
+> FRONT-FACING v6 DIBUANG. Ganti dengan pose **samping / 3-4 profile
+> menghadap kanan**, semirip mungkin 1:1 dengan karakter di video
+> referensi Wildan (reel 3647924238698984, Muhamad Wildan).
+> JUJUR: orientasi karakter di referensi TIDAK tercatat di analisis
+> rewatch 05:38-05:42 WIB (hanya pakaian/alis/mata/mulut yang dicatat).
+> Arah samping/3-4 ini mengikuti perintah langsung Mas 12:03 WIB, bukan
+> dari catatan rewatch. Pose contoh (crossed) harus dinilai Mas dulu.
+> Pose depan v6 diarsipkan di `~/workspace/video-muse-tutorial-v6/`.
 
 ## A. Ciri yang TERVERIFIK dari analisis frame-by-frame (rewatch 05:38–05:42 WIB)
 
@@ -52,7 +55,7 @@ dibandingkan piksel-per-piksel, kemiripan 100% tidak bisa dijamin.
 Pose contoh (crossed) di bawah ini adalah checkpoint pertama — Mas
 harus menilai mirip/tidaknya SEBELUM 5 pose lain dibuat.
 
-## C. Pose v6 (6 pose, gerakan sama seperti v5)
+## C. Pose v7 (6 pose SAMPING/3-4, gerakan sama seperti v5/v6)
 
 | File | Pose | Dipakai di |
 |---|---|---|
@@ -65,6 +68,10 @@ harus menilai mirip/tidaknya SEBELUM 5 pose lain dibuat.
 
 Tiap pose: PNG transparan 640×1280 + patch mulut `<pose>-mouth.png`
 (150×110, metode patch v5 — 0 piksel berubah di luar mulut).
+Centroid v7: crossed (376,373), wave (366,367), chest (418,365),
+shrug (381,371), thumbsup (369,364), point (365,368).
+Patch (x0,y0): crossed (301,318), wave (291,312), chest (343,310),
+shrug (306,316), thumbsup (294,309), point (290,313).
 Gerakan: mulut swap 36 frame (terbuka 14f / tertutup 22f), slide
 masuk/keluar 48px, ganti pose crossfade 6f. TIDAK ADA bob/tilt/kedip.
 
