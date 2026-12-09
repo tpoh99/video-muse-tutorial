@@ -1,9 +1,18 @@
-# Tutorial Daftar Muse AI — Video v7 (Remotion, Claude-level)
+# Tutorial Daftar Muse AI — Video v8 (Remotion, Claude-level)
 
-Video vertikal 1080x1920, 52 detik, suara COWOK Indonesia (Helio, avocado_v2:MAI_03) — BARU di v7, ganti Aria (cewek) di v5/v6.
+Video vertikal 1080x1920, 52 detik, suara COWOK Indonesia (Helio, avocado_v2:MAI_03).
 Isi: daftar Muse tanpa VPN via Shifter.io (Singapore), Auth Error → Go Back,
 login ulang, redeem kode referral **L3LAXJ**, fallback UC Browser.
-Naskah SAMA seperti v5/v6 (`naskah-v7.txt`, isi sama). Voiceover BARU v7: cowok Helio, 45,72 detik, `public/voiceover.mp3` (chunk base64 `public/voiceover.mp3.b64.part00` … `part09`, 10 chunk — decode dulu sebelum render, lihat workflow).
+Naskah SAMA seperti v5/v6/v7 (`naskah-v8.txt`, isi sama). Voiceover cowok Helio
+v7 DIPAKAI LAGI di v8 (45,72 detik, `public/voiceover.mp3`, chunk base64
+`public/voiceover.mp3.b64.part00` … `part09`, 10 chunk — decode dulu sebelum
+render, lihat workflow; JANGAN glob `part*`, repo masih berisi part10 basi).
+Yang BARU di v8 (perbaikan setelah REWATCH PENUH video Wildan 12:57-13:06
+WIB + koreksi Mas 13:10 WIB): badan utuh SELALU crossed (lengan
+disilangkan), kotak HOST kepala-saja HANYA di 2 kartu terakhir (FIG.06 +
+FIG.07A), pembuka 0-3 detik tanpa karakter, dan mulut SINKRON NARASI
+(hanya buka saat voiceover bersuara, diam saat narasi diam) — lihat
+`motion-rules.md` (M13–M16) dan `character-bible.md`.
 
 ## Apa itu v6 — Claude-level, BUKAN animasi biasa
 
@@ -14,29 +23,29 @@ keyframe overlapping physics), **GSAP easings**, dan
 **motion-graphic-by-dmvtkn** BENAR-BENAR — lihat `motion-rules.md`
 (12 aturan gerak berkode M1–M12 + hasil QA terukur).
 
-### Karakter v7: Wildan SAMPING / 3-4 PROFILE (ganti pose depan v6)
+### Karakter v8: Wildan DUA FORMAT (badan utuh + kepala-saja HOST)
 
-Mas 2026-12-09 12:03 WIB: "jangan menghadap depan" — pose depan v6 DIBUANG, diganti pose **samping / 3-4 profile menghadap kanan**, semirip mungkin 1:1 dengan referensi Wildan (reel 3647924238698984, Muhamad Wildan).
-Karakter baru (bible: `character-bible.md`):
+Mas 2026-12-09 12:44 WIB: video referensi Wildan punya DUA format karakter —
+ada beat yang kepala saja di kotak "HOST" kanan bawah, ada beat yang badan
+utuh. v8 memakai keduanya (bible: `character-bible.md`):
 
-- Kartun **2D datar** (bukan 3D Pixar), **hoodie biru**, rambut hitam
-  pendek rapi, kulit sawo matang terang, celana + sepatu gelap.
-- **Tampilan SAMPING / 3-4, menghadap kanan** (ke arah konten) — BUKAN front-facing.
-  Wajah 3/4: satu telinga terlihat, hidung profil, kedua mata terlihat dari samping.
-- Alis tebal miring ke bawah/dalam; **mata kiri lebar, mata kanan
-  setengah terpejam** (pose crossed — ciri khas yang terverifikasi
-  dari analisis frame-by-frame referensi).
-- Mulut hanya 2 bentuk: garis datar tertutup <-> oval kecil "o"
-  (patch mulut 150x110, 0 piksel berubah di luar mulut — terverifikasi
-  per pose).
-- 6 pose di `public/poses/` (PNG transparan 640x1280, background
-  dihapus flood-fill; latar render gradien abu-abu halus, jadi shrug & point
-  butuh threshold 60 — lihat `character/make_mouth_patches.py`):
-  `wave`, `chest`, `crossed` (signature, lengan disilangkan),
-  `shrug`, `thumbsup`, `point` + patch `<pose>-mouth.png`.
-- Gerakan karakter TETAP setia referensi: mulut swap 36 frame
-  (14 buka / 22 tutup), slide masuk/keluar 48px, ganti pose crossfade
-  6f. TIDAK ADA bob, tilt, kedip, atau goyang.
+- Kartun **2D datar** (bukan 3D Pixar), **hoodie biru**.
+- **(A) BADAN UTUH** — SATU pose di `public/poses/` (PNG transparan
+  640x1280): `crossed` (lengan disilangkan, signature). Dipakai
+  FIG.01/02/03/04/05/07B. Celana abu-abu, tanda "muse" di pipi kiri,
+  earpiece biru di telinga kanan, wajah 3/4 ringan menghadap kamera.
+  Garis putih di badan sudah dihapus (5 px sisa anti-alias, bukan garis).
+- **(B) KEPALA SAJA — kotak HOST** — kepala chibi 640x640 di
+  `public/heads/` (`normal` saja): rambut hitam BESAR berponi, alis
+  SANGAT tebal miring, mata kiri lebar / kanan setengah terpejam,
+  mulut garis datar, tanda "muse" di pipi. Dipakai FIG.06 + FIG.07A.
+- **MULUT SINKRON NARASI** (M13): mulut hanya 2 bentuk — garis datar
+  tertutup <-> oval kecil "o" — dan hanya buka saat voiceover bersuara
+  (SPEECH_MAP 17 segmen, 16 jeda diam terukur); tertutup total saat
+  narasi diam.
+- Gerakan karakter TETAP setia referensi: kepala/badan DIAM TOTAL,
+  slide masuk/keluar 48px, mulut sinkron narasi. TIDAK ADA bob, tilt,
+  kedip, atau goyang.
 
 ### Yang berubah vs v5 (per scene)
 
@@ -48,7 +57,7 @@ Karakter baru (bible: `character-bible.md`):
 - **Diagram:** titik tracer emas mengorbit keliling diagram (siklus 60f).
 - **Kartu:** sheen sweep diagonal tiap ~120f; baris checklist masuk
   dengan overlap 70% (step 8f, bukan 12f).
-- **Karakter:** tampil 784px (dulu 620px) supaya swap mulut terlihat.
+- **Karakter:** tampil 784px (dulu 620px); pose badan utuh selalu crossed.
 - **Easing GSAP:** power2.out (Pop/enter), back.out(1.7) (stamp, pill,
   huruf kode), elastic.out (pill "Berhasil masuk!"), power3.inOut
   (morph error→sukses). Tanpa linear/default.
@@ -90,33 +99,53 @@ pengukuran v5, jadi bisa dibandingkan langsung:
   diam: center-crop kini sama hidupnya (bahkan lebih hidup) dari
   full-frame.
 
+## Hasil QA v8 perbaikan (probe lokal, metode `qa/qa_probe.py`:
+sampling 10 fps, mean abs diff 0–255, near_static = mean_diff < 1,0 —
+angka ini TIDAK bisa dibandingkan langsung dengan tabel v6 di atas
+yang pakai threshold 0,15 dari script yang tidak tersimpan)
+
+| Probe | v8 perbaikan FULL (mean / near_static / max run) | v8 perbaikan CENTER |
+|---|---|---|
+| f0–450 (Beat1+2) | 1.68 / 69,13% / 42 | 3.142 / 67,11% / 41 |
+| f660–1020 (Beat4+5) | 1.80 / 63,03% / 28 | 3.056 / 44,54% / 26 |
+| f1020–1380 (Beat6+7A, HOST) | 1.499 / 65,55% / 35 | 2.183 / 71,43% / 33 |
+
+Dibandingkan v8 pertama dengan metode yang sama: selisih < 2 poin,
+tidak ada regresi. Verifikasi visual per still: f50 FIG.01 tanpa
+karakter; f250 FIG.02 + f800 FIG.04 badan utuh CROSSED; f1070 FIG.06
+kotak HOST; mulut TERBUKA di f290 + f1070 (segmen bicara), TERTUTUP
+di f100 + f800 (jeda diam) — sinkron narasi, sesuai koreksi Mas
+13:10 WIB.
+
 Komposisi Remotion: `TutorialMuse` — 1560 frame, 30 fps.
 
 Voiceover: `public/voiceover.mp3` — di repo disimpan sebagai base64 text
 dipecah jadi chunk ~100 KB (`public/voiceover.mp3.b64.part00` …
-`part10`) dan digabung + di-decode saat render. Chunk tersebut SUDAH ADA
-di repo (dari v3, tidak berubah), jadi TIDAK disertakan lagi di staging v6 ini.
+`part09`, 10 chunk) dan digabung + di-decode saat render. PENTING: gabungkan
+HANYA part00–part09 secara eksplisit, JANGAN glob `part*` — repo masih
+berisi part10 basi dari v3/v6.
 
 ## Render di GitHub Actions (gratis, disarankan)
 
 1. Buka tab **Actions** di repo ini.
-2. Pilih workflow **Render Tutorial Muse v6**.
+2. Pilih workflow **Render Tutorial Muse v8**.
 3. Klik **Run workflow** (bisa ganti nama file output kalau mau,
-   default `tutorial-daftar-muse-ai-L3LAXJ-v6.mp4`).
+   default `tutorial-daftar-muse-ai-L3LAXJ-v8.mp4`).
 4. Tunggu sampai selesai, lalu download MP4 dari **Artifacts**
-   (`tutorial-muse-v6`, retention 7 hari).
+   (`tutorial-muse-v8`, retention 7 hari).
 
 Repo ini public, jadi menit GitHub Actions-nya unlimited (gratis).
-Satu render video ini kira-kira 2–4 menit (pengalaman render v3/v4/v5).
+Satu render video ini kira-kira 2–4 menit (pengalaman render v3/v4/v5/v6/v7).
 
 ## Render lokal (hanya smoke test / probe, JANGAN render full di VM)
 
 ```bash
 npm ci
-# decode voiceover dulu kalau baru clone (gabungkan chunk-nya dulu):
-cat public/voiceover.mp3.b64.part* > public/voiceover.mp3.b64
+# decode voiceover dulu kalau baru clone (gabungkan chunk-nya dulu —
+# HANYA part00-09, JANGAN glob karena part10 basi ikut ke-glob):
+cat public/voiceover.mp3.b64.part00 public/voiceover.mp3.b64.part01 public/voiceover.mp3.b64.part02 public/voiceover.mp3.b64.part03 public/voiceover.mp3.b64.part04 public/voiceover.mp3.b64.part05 public/voiceover.mp3.b64.part06 public/voiceover.mp3.b64.part07 public/voiceover.mp3.b64.part08 public/voiceover.mp3.b64.part09 > public/voiceover.mp3.b64
 base64 -d public/voiceover.mp3.b64 > public/voiceover.mp3
-npx remotion render TutorialMuse out/tutorial-daftar-muse-ai-L3LAXJ-v6.mp4
+npx remotion render TutorialMuse out/tutorial-daftar-muse-ai-L3LAXJ-v8.mp4
 ```
 
 Butuh Node.js 20/22+, ffmpeg/ffprobe (untuk verifikasi).

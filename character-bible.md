@@ -1,85 +1,104 @@
-# Character Bible v7 — "KARAKTER WILDAN SAMPING / 3-4" (ganti pose depan v6)
+# Character Bible — v8 "WILDAN REWATCH PENUH"
 
-> KEPUTUSAN MAS 2026-12-09 12:03 WIB: "jangan menghadap depan" — pose
-> FRONT-FACING v6 DIBUANG. Ganti dengan pose **samping / 3-4 profile
-> menghadap kanan**, semirip mungkin 1:1 dengan karakter di video
-> referensi Wildan (reel 3647924238698984, Muhamad Wildan).
-> JUJUR: orientasi karakter di referensi TIDAK tercatat di analisis
-> rewatch 05:38-05:42 WIB (hanya pakaian/alis/mata/mulut yang dicatat).
-> Arah samping/3-4 ini mengikuti perintah langsung Mas 12:03 WIB, bukan
-> dari catatan rewatch. Pose contoh (crossed) harus dinilai Mas dulu.
-> Pose depan v6 diarsipkan di `~/workspace/video-muse-tutorial-v6/`.
+> REWATCH PENUH 2026-12-09 12:57-13:06 WIB (browser, reel 3647924238698984
+> ditonton berulang kali, pause tiap 1-4 detik). Temuan ini MENGGANTIKAN
+> semua catatan rewatch lama (05:38-05:42 WIB) dan membatalkan peta
+> format v8 pertama (yang masih inferensi) serta klaim "mulut buka-tutup".
+> Koreksi Mas 12:44 WIB: "lho, slh 1 nya kepala aja, tp ada jg yg badan
+> utuh.. km ga cek lengkap videonya kyknya.." — benar, v8 pertama belum
+> cek lengkap. Sekarang sudah.
 
-## A. Ciri yang TERVERIFIK dari analisis frame-by-frame (rewatch 05:38–05:42 WIB)
+## A. Temuan terverifikasi (rewatch penuh)
 
-Sumber: browser rewatch 2 loop penuh, pause per frame, reel Wildan.
+1. BADAN UTUH = SELALU lengan disilangkan, di semua beat badan utuh.
+   TIDAK ADA wave, point, shrug, atau thumbsup di video Wildan.
+   Berdiri kiri bawah / tengah-kiri, menghadap kamera (sedikit 3/4),
+   rambut hitam poni menyamping, alis SANGAT tebal miring ke bawah,
+   mata sipit, ekspresi tegas/cemberut, mulut garis kecil tertutup,
+   tanda kecil "muse" di pipi kiri, earpiece biru di telinga kanan,
+   hoodie biru terang, celana abu-abu.
+2. KOTAK HOST kepala-saja HANYA di 2 kartu terakhir (~38-58 detik,
+   "LEMBAR 03 - KANDUNGAN", kartu SLS/ALKOHOL + kartu kesimpulan).
+   Kotak ~1/5 lebar video, ~1/8 tinggi, border biru gelap, label
+   "HOST" kuning kapital di kiri atas kotak. BUKAN di banyak beat.
+3. AWAL video ~0-3 detik: TIDAK ADA karakter sama sekali (grid kosong).
+4. MULUT BERGERAK SEPERTI NGOBROL, SINKRON NARASI — koreksi Mas 13:10
+   WIB (dia menonton langsung DENGAN SUARA). Temuan browser rewatch
+   ("mulut tidak pernah bergerak") SALAH — browser nonton mute dan
+   pause kasar tiap 1-4 detik, jadi gerakan mulut yang cepat/halus
+   kelewat. Klaim lama "mulut buka-tutup garis <-> oval" tetap benar
+   arahnya, yang salah adalah anggapan mulut bergerak terus tanpa
+   henti — yang benar: bergerak HANYA saat narasi bersuara.
+5. Urutan beat Wildan (9 segmen): (1) 0-3s kosong; (2) 3-6s "PASTA /
+   JERAWAT DIOLESI" badan utuh tengah; (3) 6-12s "PASTA GIGI" badan
+   utuh kiri bawah + tube; (4) 12-18s "BIAR CEPAT" + bubble "Biar
+   cepat kering!" badan utuh; (5) 18-24s "KERING?" badan utuh besar
+   kiri; (6) 24-32s "MASALAH BARU" + bubble "Lho, kok?!" badan utuh +
+   diagram kulit; (7) 32-38s "TERNYATA KEBIASAAN" badan utuh + grafik
+   kulit; (8) 38-48s kartu SLS/ALKOHOL HOST kepala-saja; (9) 48-58s
+   kartu kesimpulan HOST kepala-saja, lalu loop.
 
-1. **Pakaian: hoodie biru.** Pose utama (arms-crossed) memakai hoodie
-   biru. BUKAN kemeja denim, BUKAN kemeja — hoodie.
-2. **Alis: tebal, miring ke bawah / ke dalam** (angled down/inward).
-   Alis tidak bergerak di dalam satu pose; hanya beda antar pose.
-3. **Mata: TIDAK berkedip, TIDAK melebar.** Di pose arms-crossed:
-   mata kiri lebar terbuka, mata kanan setengah terpejam (half-lidded).
-   Di pose lain (mis. "KERING?", "Lho, kok?!") kedua mata lebar,
-   alis tetap miring ke bawah.
-4. **Mulut: hanya 2 bentuk, swap generik** (bukan lip-sync):
-   - tertutup: garis datar pendek, ujung sedikit turun (pressed lips);
-   - terbuka: oval kecil "o", gelap, dengan bibir bawah warna tan.
-   Tidak pernah terlihat: mulut terbuka lebar, senyum gigi, lidah,
-   atau bentuk mulut lain.
-5. **Kepala & badan: DIAM TOTAL dalam satu pose** (pixel-identik).
-   Tidak ada bob, tilt, angguk, atau goyang. Satu-satunya gerakan:
-   mulut swap + seluruh karakter slide masuk/keluar antar beat +
-   ganti pose/ekspresi antar beat.
-6. **Gaya gambar: karakter gambar datar (frozen drawing)** — bukan
-   boneka 3D Pixar yang bergerak; wajahnya gambar beku yang hanya
-   mulutnya diganti. Nuansa: kartun explainer 2D bersih.
-7. **Pose utama (signature): lengan disilangkan**, sikap skeptis.
+## B. Peta format baru untuk naskah daftar Muse (FIG.01-07)
 
-## B. Ciri yang BELUM terverifikasi (inferensi — harus dicek Mas)
-
-Rewatch tidak mencatat ciri-ciri ini, dan tidak ada frame referensi
-yang tersimpan di workspace. Yang di bawah ini adalah tebakan terbaik
-berdasarkan gaya reel explainer sejenis — **bukan fakta terverifikasi**:
-
-- Rambut: pendek gelap, rapi ke samping (tebakan; rambut spiky
-  tinggi TIDAK dipakai — itu ciri karakter lama yang dibuang).
-- Wajah: oval, pipi agak bulat, dagu lembut — gaya kartun muda.
-- Kulit: sawo matang terang.
-- Badan bawah: celana gelap polos + sepatu gelap (tidak terlihat
-  jelas di rewatch; hoodie menutupi sebagian).
-- Proporsi: badan terisi, tidak kurus-kering; karakter besar di frame.
-
-**Risiko jujur:** tanpa foto/frame referensi Wildan yang bisa
-dibandingkan piksel-per-piksel, kemiripan 100% tidak bisa dijamin.
-Pose contoh (crossed) di bawah ini adalah checkpoint pertama — Mas
-harus menilai mirip/tidaknya SEBELUM 5 pose lain dibuat.
-
-## C. Pose v7 (6 pose SAMPING/3-4, gerakan sama seperti v5/v6)
-
-| File | Pose | Dipakai di |
+| Beat | Format | Alasan |
 |---|---|---|
-| `crossed.png` | Lengan disilangkan, skeptis (SIGNATURE Wildan) | FIG.01 hook |
-| `wave.png` | Melambai tangan kanan, senyum ramah | FIG.01 salam, FIG.07 penutup |
-| `chest.png` | Tangan di dada, tenang (presentasi) | FIG.02, FIG.03 |
-| `shrug.png` | Shrug dua tangan, bingung/kaget | FIG.04 Auth Error |
-| `thumbsup.png` | Jempol kanan, lega | FIG.04 sukses, FIG.05 |
-| `point.png` | Menunjuk ke kanan | FIG.06 kode L3LAXJ |
+| FIG.01 hook (0-210f) | Badan utuh CROSSED, masuk frame 90 | Pembuka Wildan 0-3s tanpa karakter (grid kosong); setelah itu presenter crossed |
+| FIG.02 Shifter (210-450f) | Badan utuh CROSSED | Segmen 3-4 Wildan: badan utuh + diagram, HOST belum muncul |
+| FIG.03 email (450-660f) | Badan utuh CROSSED | Sama — badan utuh di semua beat non-kartu-akhir |
+| FIG.04 Auth Error (660-870f) | Badan utuh CROSSED | Segmen 6 Wildan "MASALAH BARU": badan utuh + kartu error; yang berubah kartunya, bukan pose |
+| FIG.05 login lagi (870-1020f) | Badan utuh CROSSED | Badan utuh di beat transisi |
+| FIG.06 redeem L3LAXJ (1020-1200f) | HOST kepala-saja | Kartu padat pertama dari 2 kartu terakhir (setara segmen 8, kartu SLS/ALKOHOL) |
+| FIG.07A UC Browser (1200-1380f) | HOST kepala-saja | Kartu padat kedua dari 2 kartu terakhir (setara segmen 9, kartu kesimpulan) |
+| FIG.07B CTA (1380-1560f) | Badan utuh CROSSED | Penutup kembali presenter (bukan kartu) |
 
-Tiap pose: PNG transparan 640×1280 + patch mulut `<pose>-mouth.png`
-(150×110, metode patch v5 — 0 piksel berubah di luar mulut).
-Centroid v7: crossed (376,373), wave (366,367), chest (418,365),
-shrug (381,371), thumbsup (369,364), point (365,368).
-Patch (x0,y0): crossed (301,318), wave (291,312), chest (343,310),
-shrug (306,316), thumbsup (294,309), point (290,313).
-Gerakan: mulut swap 36 frame (terbuka 14f / tertutup 22f), slide
-masuk/keluar 48px, ganti pose crossfade 6f. TIDAK ADA bob/tilt/kedip.
+## C. Pose badan — HANYA crossed
 
-## D. Arsitektur ganti karakter (supaya mudah diganti lagi)
+- Satu file: `public/poses/crossed.png` (640×1280, transparan).
+  Diregenerate dari crossed v7: wajah diputar sedikit ke kamera
+  (3/4 ringan, dulu profil samping penuh), celana abu-abu (dulu navy
+  gelap), tanda "muse" di pipi kiri, earpiece biru di telinga kanan.
+  Lengan disilangkan, hoodie biru terang, alis sangat tebal, mata
+  asimetris (kiri lebar, kanan setengah terpejam), mulut garis tertutup.
+- Background dihapus flood-fill (thresh 60 — latar render gradien
+  abu-abu 217-235): transparan 71,3%, bbox x142-475 y78-1215.
+- Garis putih di badan: 5 px nyaris-putih di region y>640 (sisa
+  anti-alias tepi, bukan garis) — praktis 0.
+- Pose lain (wave/point/shrug/thumbsup/chest) DIHAPUS dari staging;
+  patch mulut terbuka crossed DIPERTAHANKAN (diukur ulang untuk
+  crossed baru: centroid (377,385), patch (302,330), 150×110,
+  swap_outside_px = 0, dicek visual qa-crossed-swap-zoom.png).
 
-- `Character.tsx` hanya membaca 2 peta: `POSE_FILES` dan
-  `MOUTH_PATCHES`. Ganti karakter = ganti file PNG di
-  `public/poses/` + update bible ini. TIDAK ADA perubahan
-  `Composition.tsx` untuk ganti karakter.
-- Karakter lama (v5) TIDAK dipakai di v6 sama sekali — tidak ada
-  file pose lama yang disalin ke `public/poses/` v6.
+## D. Kepala HOST — normal saja
+
+- Satu file: `public/heads/normal.png` (640×640, transparan).
+  Teks pipi "3MKZ61" yang ikut tergenerate di v8 pertama DIGANTI
+  "muse" (rewatch penuh memastikan tanda di referensi berbunyi
+  "muse"). Earpiece teal, mulut garis tertutup, alis sangat tebal.
+- Kepala shock/relief DIHAPUS dari staging — HOST selalu ekspresi
+  normal/tegas; patch mulut normal DIPERTAHANKAN (120×90,
+  (352,494), swap_outside_px = 0, dicek visual qa-head-swap-zoom.png).
+
+## E. Mulut — SINKRON NARASI (koreksi Mas 13:10 WIB)
+
+Mulut bergerak seperti ngobrol, disesuaikan dengan narasi: hanya
+buka (oval "o") saat voiceover Helio bersuara, TERTUTUP TOTAL saat
+narasi diam. `SPEECH_MAP` di `Character.tsx`: 17 segmen bicara
+(diukur silencedetect dari voiceover, -35dB d=0.25), 16 jeda diam;
+di dalam segmen bicara siklus 22f (12 buka / 10 tutup), fase dari
+awal segmen. Ini JUGA jawaban kritik Mas 12:40 WIB ("masak narasi
+stop bicara gambar mu animasinya tetap bicara") — siklus 36f tetap
+yang lama sudah dibuang; yang dipakai sekarang peta bicara/diam
+terukur, jadi mulut tidak pernah bicara saat narasi diam.
+
+## F. Gerakan (tetap setia referensi)
+
+Kepala/badan DIAM TOTAL dalam satu pose. Gerakan: slide masuk/keluar
+antar beat (48px + fade) + mulut sinkron narasi. TIDAK ADA bob, tilt,
+kedip, goyang. Frame statis total, tanpa kamera.
+
+## G. Arsitektur
+
+- `Character.tsx`: `MasCharacter` (crossed saja) + `HostBox`
+  (kepala normal saja) + `MasHead` (reference sheet).
+- `Composition.tsx`: peta format per beat (lihat §B).
+- Ganti karakter = ganti file PNG di `public/poses/` / `public/heads/`.

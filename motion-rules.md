@@ -1,13 +1,28 @@
-# Aturan Gerak — Video Tutorial v7 (Claude-level)
+# Aturan Gerak — Video Tutorial v8 (Claude-level + rewatch penuh)
 
-Perintah Mas 2026-12-09 12:03 WIB (v7): karakter "jangan menghadap depan",
-buat 1:1 samping/3-4 seperti referensi Wildan + voiceover cowok yang keren.
-Perintah Mas 2026-12-09: v5 "animasi biasa aja ga seperti claude" /
-"acak adut". v6 memakai skill kinetic-mograph-master (Claude Thought
-playbook + keyframe overlapping physics), GSAP easings, dan
-motion-graphic-by-dmvtkn BENAR-BENAR. Format tetap: 1080×1920, 30 fps,
-1560 frame, ~52 detik, naskah sama seperti v5/v6; voiceover BARU v7 cowok Helio 45,72 detik (v6: Aria cewek 49,36 detik).
-Karakter v7: Wildan SAMPING/3-4 (pose depan v6 dibuang) — lihat `character-bible.md`.
+Perintah Mas 2026-12-09 12:40 WIB (v8): mulut harus sinkron narasi —
+jangan bicara saat narasi diam. Perintah Mas 12:44 WIB (v8): video Wildan
+punya DUA format karakter (kepala-saja-HOST DAN badan utuh) — jangan
+buang salah satu. REWATCH PENUH 12:57-13:06 WIB (browser, reel
+3647924238698984): badan utuh SELALU crossed, HOST hanya di 2 kartu
+terakhir, pembuka 0-3 detik tanpa karakter. KOREKSI MAS 13:10 WIB soal
+mulut: mulut BERGERAK seperti ngobrol, sinkron narasi (temuan browser
+"tidak pernah bergerak" SALAH — browser nonton mute). Format tetap:
+1080×1920, 30 fps,
+1560 frame, ~52 detik, naskah sama seperti v5/v6/v7; voiceover cowok
+Helio v7 45,72 detik DIPAKAI LAGI di v8 (jangan regenerate).
+Karakter v8: crossed-only + HOST 2 beat terakhir — lihat `character-bible.md`.
+
+## 0. Perubahan v8 (M13–M16) — PERBAIKAN setelah rewatch penuh
+
+| # | Aturan | Implementasi |
+|---|---|---|
+| M13 | Mulut SINKRON NARASI (koreksi Mas 13:10 WIB): hanya buka saat voiceover bersuara. 17 segmen bicara (SPEECH_MAP), 16 jeda diam terukur (silencedetect -35dB), mulut tertutup total di jeda + ekor f1372-1560. Di dalam segmen: siklus 22f (12 buka / 10 tutup), fase dari awal segmen. Temuan browser "mulut tidak pernah bergerak" SALAH (nonton mute) — Mas yang nonton dengan suara yang benar. | `Character.tsx` (`SPEECH_MAP`, `mouthOpenAt()`), dipakai `MasCharacter` dan `HostBox`. |
+| M14 | DUA FORMAT, PETA BARU TERVERIFIKASI: BADAN UTUH crossed di FIG.01/02/03/04/05/07B; kotak HOST kepala-saja HANYA di FIG.06 + FIG.07A (2 kartu padat terakhir); FIG.01 tanpa karakter 0-90f (~0-3 detik). Peta inferensi v8 pertama (HOST di FIG.02/03/05/07A) DIBATALKAN. | `Composition.tsx` (peta per beat) + `HostBox` di `Character.tsx`. |
+| M15 | Garis putih di badan DIHAPUS: crossed.png baru 5 px nyaris-putih di region badan (sisa anti-alias, bukan garis). Celana abu-abu, tanda "muse" di pipi, earpiece biru. | `github-push/public/poses/crossed.png` (satu-satunya pose). |
+| M16 | SpeechBubble kembali ke kiri (dekat karakter badan) di semua beat badan utuh; tidak ada bubble di beat HOST. Prop `right` tidak dipakai. | `Composition.tsx` (Beat1/2/4/7B). |
+
+## 1. Prinsip yang ditiru PERSIS dari referensi (tetap dari v5)
 
 ## 1. Prinsip yang ditiru PERSIS dari referensi (tetap dari v5)
 
@@ -20,7 +35,7 @@ Karakter v7: Wildan SAMPING/3-4 (pose depan v6 dibuang) — lihat `character-bib
 | 5 | Headline muncul kata demi kata, pop kecil | `Row`: stagger 5 frame, dur 16, blur 14→0, naik 18→0, skala 0.94→1, EZ.amOut. |
 | 6 | Diagram garis tipis putih ala figure teknis | `LineDiagram`: stroke 3, draw-in 20 frame (strokeDashoffset 1→0, EZ.power2Out), breathe opacity 0.60–0.80. |
 | 7 | Kartu checklist putih | `StepCard`: kartu putih rounded 28, checklist centang hijau / field / tombol biru royal #1D4ED8. |
-| 8 | Karakter di sepertiga bawah, gerakan TERBATAS | `Narrator`: karakter tampil 784px (M6, dulu 620px), kiri bawah. TIDAK ADA bob/tilt/goyang — hanya: (a) mulut buka-tutup 2 bentuk (garis datar <-> oval "o", siklus 36 frame), (b) slide masuk/keluar 48px + fade, (c) ganti pose crossfade 6 frame. |
+| 8 | Karakter di sepertiga bawah, gerakan TERBATAS | `Narrator`: karakter tampil 784px (M6, dulu 620px), kiri bawah. TIDAK ADA bob/tilt/goyang — hanya: (a) mulut sinkron narasi (M13), (b) slide masuk/keluar 48px + fade. Pose badan utuh SELALU crossed. |
 | 9 | Speech bubble putih, teks hitam kecil | `SpeechBubble`: putih, border #16205C, teks 32px, left 400 / top 1330, hanya di beat kunci. |
 | 10 | Sistem aksen | Putih = headline, cream #EFE3B0 = label, gold/tan #D2AC6B = banner "JANGAN CLOSE!", kuning #FFD166 = warning/dot, biru royal #1D4ED8 = aksi. |
 | 11 | Banyak ruang kosong navy | Tidak ada CaptionBar dan tidak ada TopBar/progress bar. |
@@ -40,7 +55,7 @@ Karakter v7: Wildan SAMPING/3-4 (pose depan v6 dibuang) — lihat `character-bib
 | M9 | Latar HIDUP (grid tetap statis): sapuan cahaya diagonal sangat samar (opacity 0.05) melintasi navy tiap 360f. | `GridBackground` di `Composition.tsx` (`sweep`). BUKAN untuk mengakali metrik — center-crop diukur terpisah (lihat §3). |
 | M10 | FIG.05 baris 2 diperbaiki: dulu wrap 2 baris tidak sengaja (fontSize 42, teks kepanjangan). Sekarang 2 baris SENGAJA yang rapi (baris 1 netral, baris 2 pink tebal). | Beat5 CardRow kedua di `Composition.tsx`. |
 | M11 | Transisi antar beat: exit whip (M2) + blur-in masuk beat baru (Row blur-in kata). Tidak ada black flash: beat lama tetap opaque saat keluar (hanya blur + naik + fade di wrapper-nya sendiri, bukan crossfade dua layer). | `BeatExit` + `TutorialMuse`. |
-| M12 | Mulut: siklus 36f (14 buka / 22 tutup), hard swap tanpa fade, tidak sinkron kata — sama seperti referensi. Patch mulut 150x110 per pose, 0 px berubah di luar mulut. | `Character.tsx` (`MOUTH_CYCLE`, `MOUTH_PATCHES` — centroid baru Wildan). |
+| M12 | Mulut: siklus 36f (14 buka / 22 tutup), hard swap tanpa fade, tidak sinkron kata — bikin mulut bicara saat narasi diam (kritik Mas 12:40 WIB). | **DIGANTI di v8 oleh M13 (sinkron narasi) — M12 hanya sejarah.** |
 
 
 ## QA v7 (diukur 2026-12-09, metode SAMA seperti v6: sampling 10 fps,
@@ -99,17 +114,20 @@ dengan pengukuran v5, jadi bisa dibandingkan langsung:
   stamp "WAITING LIST?" masuk back.out(1.7); pill + bubble breathe;
   headline underline + dot; exit whip di f198–210.
 - **FIG.02 (210–450):** baris checklist overlap 70% (40/48/56/64);
-  kartu sheen sweep; diagram tracer; bubble breathe.
+  kartu sheen sweep; diagram tracer; bubble breathe. v8: format HOST
+  (kepala saja), bubble pindah kanan (M16).
 - **FIG.03 (450–660):** sama seperti FIG.02 (baris overlap, sheen,
-  tracer, underline).
+  tracer, underline). v8: format HOST.
 - **FIG.04 (660–870):** morph error→sukses power3.inOut; pill sukses
   elastic.out + sheen 60f + glow pulse; banner gold tetap; shake +
-  flash merah tetap di fase error; shrug→thumbsup (v7 samping/3-4).
-- **FIG.05 (870–1020):** baris 2 diperbaiki (M10); thumbsup Wildan.
+  flash merah tetap di fase error; shrug→thumbsup badan utuh (v7).
+- **FIG.05 (870–1020):** baris 2 diperbaiki (M10). v8: format HOST,
+  mood lega.
 - **FIG.06 (1020–1200):** huruf kode L3LAXJ pop back.out(1.7)
-  satu-satu (stagger 9f); point Wildan v7 menunjuk kanan (samping/3-4).
+  satu-satu (stagger 9f); point badan utuh menunjuk kanan.
 - **FIG.07A (1200–1380):** UC Browser, exit whip di f1368–1380.
-- **FIG.07B (1380–1560):** CTA + kode besar L3LAXJ, wave Wildan,
+  v8: format HOST.
+- **FIG.07B (1380–1560):** CTA + kode besar L3LAXJ, wave badan utuh,
   bubble "Yuk, daftar sekarang!".
 
 ## 5. Karakter Wildan — ringkas (detail di character-bible.md)
@@ -128,3 +146,47 @@ point (290,313). swap_inside 722-967 px, swap_outside 0 px semua pose
 (terverifikasi visual: oval "o" muncul bersih di semua pose).
 Background dihapus flood-fill (latar render gradien abu-abu halus;
 shrug & point butuh threshold 60) — rembg OOM di VM 6GB.
+
+## QA v8 (diukur 2026-12-09, metode TERUKUR ULANG — baca dulu)
+
+Metode v6/v7 (threshold 0.15) TIDAK bisa direproduksi — script QA-nya
+tidak tersimpan di workspace, dan angka near_static v6/v7 (12,08% /
+0,84%) tidak cocok dengan definisi apa pun yang bisa diverifikasi dari
+mean_diff yang dilaporkan. Jadi v8 diukur dengan metode yang
+didefinisikan eksplisit di `qa/qa_probe.py`: sampling 10 fps, mean abs
+diff skala 0-255, near_static = pasangan frame dengan mean_diff < 1,0.
+Angka v7 diukur ULANG dengan metode yang sama supaya bisa dibandingkan:
+
+| Probe | v7 FULL (mean / near_static / max run) | v8 pertama FULL | **v8 perbaikan FULL** | v7 CENTER | v8 pertama CENTER | **v8 perbaikan CENTER** |
+|---|---|---|---|---|---|---|
+| f0–450 | 1.704 / 67,11% / 42 | 1.702 / 67,79% / 42 | **1.68 / 69,13% / 42** | 3.179 / 65,10% / 41 | 3.138 / 66,44% / 38 | **3.142 / 67,11% / 41** |
+| f660–1020 | 1.839 / 62,18% / 28 | 1.830 / 61,34% / 28 | **1.80 / 63,03% / 28** | 3.103 / 43,70% / 26 | 3.034 / 46,22% / 26 | **3.056 / 44,54% / 26** |
+| f1020–1380 (BARU) | — | — | **1.499 / 65,55% / 35** | — | — | **2.183 / 71,43% / 33** |
+
+- `tsc --noEmit`: **0 error**; `remotion/src` dan `github-push/src`
+  byte-identik; `public/poses` dan `public/heads` byte-identik.
+- v8 perbaikan ≈ v8 pertama ≈ v7 dalam segala metrik (selisih < 2
+  poin) — TIDAK ADA regresi dari peta format baru + mulut sinkron.
+  Run statis panjang (42 pasangan sampel ≈ 4,2 detik) ada di v7 JUGA —
+  warisan format frame-statis Wildan, bukan regresi v8. Kenaikan kecil
+  near_static probe 1 (+1,3 poin) wajar: 90 frame pertama kini SENGAJA
+  tanpa karakter (pembuka kosong ala Wildan).
+- Verifikasi mulut sinkron (dicek visual per frame, v8 perbaikan):
+  f290 (segmen bicara [192,306]) mulut TERBUKA oval "o" bersih, tanpa
+  seam; f100 (jeda f94-107) mulut TERTUTUP garis; f800 (jeda f792-808)
+  mulut TERTUTUP; f1070 (FIG.06 HOST, segmen [1066,1130]) mulut
+  TERBUKA oval "o". Kritik Mas 12:40 WIB TERJAWAB — dan koreksi Mas
+  13:10 WIB ("mulut bergerak seperti ngobrol, disesuaikan narasi")
+  DITERAPKAN, bukan mulut diam total.
+- Verifikasi peta format baru (dicek visual per still): f50 FIG.01 —
+  TANPA karakter (grid kosong, sesuai pembuka Wildan); f250 FIG.02 +
+  f800 FIG.04 — badan utuh CROSSED kiri bawah (bukan HOST, bukan
+  wave/shrug/thumbsup); f1070 + f1100 FIG.06 — kotak HOST 300px kanan
+  bawah, label HOST, kepala chibi, kartu kode jadi bintang.
+- Garis putih badan: 5 px nyaris-putih di region badan crossed.png
+  (sisa anti-alias tepi, bukan garis) — praktis 0.
+- Contact sheet diperiksa visual (`qa/probe-v8fix-sheet.jpg`): tidak
+  ada black frame, tidak ada teks terpotong, transisi beat bersih.
+- Voiceover Helio v7 dipakai lagi (chunk part00-09 byte-identik
+  dengan v7, cmp OK); workflow decode tetap cat eksplisit part00-09,
+  JANGAN glob (part10 sisa di repo jangan disentuh).
