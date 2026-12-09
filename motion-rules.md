@@ -1,239 +1,103 @@
-# Aturan Gerak — Video Tutorial v5 (Remake Setia Referensi Wildan + Kinetic Mograph Master)
+# Aturan Gerak — Video Tutorial v6 (Claude-level)
 
-Koreksi atas v4: v4 memakai kamera estafet (pan/zoom/tilt + grid drift +
-partikel + confetti + kartu HP putih besar + TopBar + CaptionBar). Referensi
-Wildan (reel 3647924238698984, Muhamad Wildan) TIDAK punya semua itu —
-frame-nya STATIS TOTAL, yang bergerak hanya elemen di dalam frame. v5
-menghapus semua gerakan kamera dan membangun ulang video sebagai remake
-yang setia pada referensi, dengan skill Kinetic Mograph Master diterapkan
-DI DALAM batas referensi (EZ easings, overlapping elemen, anti black
-flash, QA terukur).
+Perintah Mas 2026-12-09: v5 "animasi biasa aja ga seperti claude" /
+"acak adut". v6 memakai skill kinetic-mograph-master (Claude Thought
+playbook + keyframe overlapping physics), GSAP easings, dan
+motion-graphic-by-dmvtkn BENAR-BENAR. Format tetap: 1080×1920, 30 fps,
+1560 frame, ~52 detik, voiceover & naskah sama seperti v5.
+Karakter diganti total: karakter Wildan baru (hoodie biru, 2D datar) —
+lihat `character-bible.md`.
 
-Format tetap: 1080×1920, 30 fps, 1560 frame, ~52 detik, voiceover sama
-dari v3, narasi sama. Karakter 3D kita (6 pose PNG transparan).
+## 1. Prinsip yang ditiru PERSIS dari referensi (tetap dari v5)
 
-## 1. Prinsip yang ditiru PERSIS dari referensi
-
-| # | Ciri referensi | Penerapan di v5 |
+| # | Ciri referensi | Penerapan di v6 |
 |---|---|---|
 | 1 | Frame statis total — tidak ada pan/zoom/tilt | TIDAK ADA wrapper kamera, TIDAK ADA evalCamChain. `TutorialMuse` me-render beat langsung di atas background. |
-| 2 | Background navy blueprint persisten + grid samar | `GridBackground` STATIS: #0A1E3A + grid 48px rgba(147,197,253,0.10) + grid kasar 240px + vignette statis. TIDAK ADA drift, glow bergerak, atau partikel. Terverifikasi piksel: band background y0–48 identik (maxdiff 0) antara f300 dan f315. |
+| 2 | Background navy blueprint persisten + grid samar | `GridBackground`: #0A1E3A + grid 48px rgba(147,197,253,0.10) + grid kasar 240px + vignette statis. Grid TIDAK bergerak. |
 | 3 | Label "FIG. 0X" kecil cream di atas tiap beat | `FigLabel`: cream #EFE3B0, 26px, letter-spacing 5, top 52 / left 64. |
-| 4 | SATU headline raksasa putih condensed all-caps | Anton (bundle `public/fonts/Anton-Regular.ttf`), 88–104px, 2–4 kata per baris, 1–2 baris, putih (FIG.04 di atas banner gold, teks #231400). |
-| 5 | Headline muncul kata demi kata, pop kecil | `Row` dari mograph_kit: stagger 5 frame (≈167ms), dur 16, blur 14→0, naik 18→0, skala 0.94→1, kurva EZ.amOut. |
-| 6 | Diagram garis tipis putih ala figure teknis | `LineDiagram` (browser / envelope / triangle / checklist / check): stroke 3, draw-in progresif 20 frame (strokeDashoffset 1→0, EZ.amOut), lalu breathe opacity 0.60–0.80. Anotasi cream kecil di bawahnya. |
-| 7 | Kartu checklist putih | `StepCard`: kartu putih rounded 28, checklist dengan centang hijau / field / tombol biru royal #1D4ED8. BUKAN kartu HP putih besar seperti v4. |
-| 8 | Karakter di sepertiga bawah, gerakan TERBATAS | `Narrator`: karakter tinggi tampil 620px (~32% frame), kiri bawah. Gerakan (koreksi cek ulang 2026-12-09, lihat §2A): TIDAK ADA bob, TIDAK ADA tilt, TIDAK ADA goyang kepala/badan — posisi pixel-identik dalam satu pose. Yang bergerak hanya: (a) mulut buka-tutup 2 bentuk (garis datar <-> oval "o", swap generik siklus 36 frame), (b) slide masuk/keluar antar beat (geser 48px + fade), (c) ganti pose crossfade 6 frame. TIDAK ADA squash-stretch, tilt besar, goyangan kaget, atau spring. |
-| 9 | Speech bubble putih, teks hitam kecil | `SpeechBubble`: putih, border #16205C, teks 32px, di kanan kepala karakter (left 400, top 1330), kata-kata dari naskah, hanya di beat kunci (FIG.01, 02, 04, 07B). |
-| 10 | Hard cut antar beat | Beat dipilih kondisional per frame (`frame < 210 && <Beat1/>` dst). TIDAK ADA Trans/whip/slide antar beat. Terverifikasi: f209→f210 mean luminance 45.7→27.4 (bukan frame hitam). |
-| 11 | Sistem aksen | Putih = headline, cream #EFE3B0 = label/anotasi, gold/tan #D2AC6B = banner peringatan (FIG.04 "JANGAN CLOSE!"), kuning #FFD166 = warning/dot, biru royal #1D4ED8 = aksi. |
-| 12 | Banyak ruang kosong navy | Tidak ada CaptionBar (narasi dibawa voiceover, bukan teks panjang di layar) dan tidak ada TopBar/progress bar. |
+| 4 | SATU headline raksasa putih condensed all-caps | Anton (bundle `public/fonts/Anton-Regular.ttf`), 88–104px, 2–4 kata per baris, 1–2 baris, putih. |
+| 5 | Headline muncul kata demi kata, pop kecil | `Row`: stagger 5 frame, dur 16, blur 14→0, naik 18→0, skala 0.94→1, EZ.amOut. |
+| 6 | Diagram garis tipis putih ala figure teknis | `LineDiagram`: stroke 3, draw-in 20 frame (strokeDashoffset 1→0, EZ.power2Out), breathe opacity 0.60–0.80. |
+| 7 | Kartu checklist putih | `StepCard`: kartu putih rounded 28, checklist centang hijau / field / tombol biru royal #1D4ED8. |
+| 8 | Karakter di sepertiga bawah, gerakan TERBATAS | `Narrator`: karakter tampil 784px (M6, dulu 620px), kiri bawah. TIDAK ADA bob/tilt/goyang — hanya: (a) mulut buka-tutup 2 bentuk (garis datar <-> oval "o", siklus 36 frame), (b) slide masuk/keluar 48px + fade, (c) ganti pose crossfade 6 frame. |
+| 9 | Speech bubble putih, teks hitam kecil | `SpeechBubble`: putih, border #16205C, teks 32px, left 400 / top 1330, hanya di beat kunci. |
+| 10 | Sistem aksen | Putih = headline, cream #EFE3B0 = label, gold/tan #D2AC6B = banner "JANGAN CLOSE!", kuning #FFD166 = warning/dot, biru royal #1D4ED8 = aksi. |
+| 11 | Banyak ruang kosong navy | Tidak ada CaptionBar dan tidak ada TopBar/progress bar. |
 
-## 2. Pemetaan beat FIG → frame narasi + pose + diagram
+## 2. Aturan gerak v6 (M1–M12) — yang membedakan dari v5
 
-| Beat | Frame | Label | Headline | Diagram | Pose karakter | Bubble |
-|---|---|---|---|---|---|---|
-| FIG.01 | 0–210 | SUSAH DAFTAR? | SUSAH DAFTAR / MUSE AI? + stamp ⛔ WAITING LIST? + pill "Tenang, ada triknya!" + "Simpel, tanpa VPN ✨" | browser | wave (0–45) → crossed (45–210, crossfade 6f) | "Tenang, ada triknya!" (f110) |
-| FIG.02 | 210–450 | BUKA SHIFTER | BUKA SHIFTER.IO / PILIH SINGAPORE | browser | chest | "Pilih Singapore!" (f300) |
-| FIG.03 | 450–660 | ISI EMAIL | MASUKKAN EMAIL / KLIK CONTINUE | envelope | chest | — |
-| FIG.04 | 660–870 | AUTH ERROR | Banner gold "JANGAN CLOSE!" + kartu error (shake ±5px, flash merah) → morph hijau "✓ Berhasil masuk!" (crossfade 14f, EZ.amSym) | triangle (di banner) | shrug (660–765) → thumbsup (765–870, crossfade 6f) | "Jangan panik!" (f769) |
-| FIG.05 | 870–1020 | LOGIN LAGI | LOGIN LAGI / DI LUAR SHIFTER | check | thumbsup | — |
-| FIG.06 | 1020–1200 | REDEEM L3LAXJ | KLAIM BONUSMU + huruf kode L3LAXJ satu-satu (stagger 9f) | checklist | point | — |
-| FIG.07A | 1200–1380 | UC BROWSER | GAGAL? COBA / UC BROWSER | browser | wave | — |
-| FIG.07B | 1380–1560 | UC BROWSER | YUK, DAFTAR / SEKARANG! + kotak gold L3LAXJ besar | — | wave | "Yuk, daftar sekarang!" (f1420) |
+| # | Aturan | Implementasi (file:baris konsep) |
+|---|---|---|
+| M1 | Overlap 70%: gerakan berikut mulai saat gerakan sebelumnya 70% jalan (bedah Alight Motion Project 22/23: 65–84%). Jangan tunggu berhenti total. | `overlapStart(base, i, dur, 0.7)` di `mograph_kit.tsx`. Baris checklist: delay 40, 48, 56, 64 (step 8f untuk dur 12f). Kata headline: stagger 5f / dur 16f. Diagram mulai draw-in selagi headline masih pop. |
+| M2 | 3 fase per elemen + EXIT whip: 12 frame terakhir tiap beat blur-out 0→8px + naik 14px + fade (EZ.whip). | `BeatExit` di `Composition.tsx`, membungkus tiap beat di `TutorialMuse` (end 210/450/660/870/1020/1200/1560; sub-beat 7A end 1380). |
+| M3 | Headline HIDUP: underline emas digambar (30f, power2.out, mulai saat kata terakhir ~70% masuk) + titik glow bolak-balik ping-pong 60f di sepanjang underline selama sisa beat. | `Headline` di `Composition.tsx` (`drawP`, `pingX`). |
+| M4 | Diagram HIDUP: titik tracer emas mengorbit keliling diagram (perimeter persegi viewBox 120, siklus 60f) setelah draw-in selesai. | `LineDiagram` di `Composition.tsx` (tracer `tx`/`ty`, `tracerOp`). |
+| M5 | Kartu HIDUP: sheen sweep diagonal (gradien emas samar) melintasi kartu tiap ~120f. | `StepCard` di `Composition.tsx` (`sheenX`). Pill sukses FIG.04: sheen tiap 60f + glow pulse (M5b). |
+| M6 | Karakter LEBIH BESAR: tampil 784px (dulu 620px) supaya swap mulut terlihat (v5: sub-pixel di skala kecil). | `CHAR_SIZE = 784/1400` (0.56), `Narrator` height 784. |
+| M7 | Easing GSAP (bukan linear/default): power2.out = bezier(0.25,0.46,0.45,0.94) untuk Pop/enter; back.out(1.7) = 1+c3(t-1)³+c1(t-1)² untuk stamp, pill, huruf kode (overshoot); elastic.out = 2^(-10t)·sin((10t-0.75)·2π/3)+1 untuk pill "Berhasil masuk!"; power3.inOut = bezier(0.65,0,0.35,1) untuk morph error→sukses. | `EZ.power2Out`, `EZ.power3InOut`, `backOut17()`, `elasticOut()` di `mograph_kit.tsx`. |
+| M8 | Speech bubble HIDUP: masuk back.out(1.7), lalu breathe scale ±1.5% (sin/40). | `SpeechBubble` di `Composition.tsx`. |
+| M9 | Latar HIDUP (grid tetap statis): sapuan cahaya diagonal sangat samar (opacity 0.05) melintasi navy tiap 360f. | `GridBackground` di `Composition.tsx` (`sweep`). BUKAN untuk mengakali metrik — center-crop diukur terpisah (lihat §3). |
+| M10 | FIG.05 baris 2 diperbaiki: dulu wrap 2 baris tidak sengaja (fontSize 42, teks kepanjangan). Sekarang 2 baris SENGAJA yang rapi (baris 1 netral, baris 2 pink tebal). | Beat5 CardRow kedua di `Composition.tsx`. |
+| M11 | Transisi antar beat: exit whip (M2) + blur-in masuk beat baru (Row blur-in kata). Tidak ada black flash: beat lama tetap opaque saat keluar (hanya blur + naik + fade di wrapper-nya sendiri, bukan crossfade dua layer). | `BeatExit` + `TutorialMuse`. |
+| M12 | Mulut: siklus 36f (14 buka / 22 tutup), hard swap tanpa fade, tidak sinkron kata — sama seperti referensi. Patch mulut 150x110 per pose, 0 px berubah di luar mulut. | `Character.tsx` (`MOUTH_CYCLE`, `MOUTH_PATCHES` — centroid baru Wildan). |
 
-Split FIG.05/FIG.06 (login vs redeem) dan FIG.07A/FIG.07B (UC Browser
-vs CTA) mengikuti urutan kata di narasi; timing keseluruhan tetap 1560
-frame mengikuti voiceover.
+## 3. QA terukur (jujur, angka bukan perasaan)
 
-## 2A. Aturan mulut & gerak karakter — KOREKSI cek ulang 2026-12-09
+Tool: `qa_and_audio_tools.py` (kinetic skill), sampling **10 fps**,
+threshold 0.15, full-frame + center-crop 50% — angka yang sama persis
+dengan pengukuran v5, jadi bisa dibandingkan langsung:
 
-Hasil cek ulang referensi Wildan frame-demi-frame (2 loop penuh, pause
-per frame) membalikkan asumsi draf v5 pertama:
+| Probe | v5 FULL / CENTER | v6 FULL / CENTER | mean_diff v6 (FULL / CENTER) |
+|---|---|---|---|
+| f0–450 (Beat1+2) | 51.68% / 67.11% | **12.08% / 12.08%** | 1.556 / 2.865 |
+| f660–1020 (Beat4+5) | 42.86% / 53.78% | **0.84% / 5.88%** | 1.635 / 2.602 |
 
-- **Mulut memang buka-tutup, TAPI hanya 2 bentuk yang ditukar-tukar:**
-  (1) garis datar tertutup, (2) oval kecil terbuka "o". Bukan lip-sync
-  kata-per-kata, bukan flutter cepat — swap generik yang jalan terus,
-  kadang di dalam satu beat yang sama.
-- **Mata TIDAK berkedip, alis TIDAK bergerak dalam satu pose** (hanya
-  beda antar pose). **Kepala/badan TIDAK goyang, TIDAK mengangguk,
-  TIDAK bob — posisi pixel-identik dalam satu pose.** Satu-satunya
-  gerakan karakter: mulut buka-tutup + seluruh karakter slide
-  masuk/keluar antar beat + ganti pose/ekspresi antar beat.
-- **Koreksi atas draf v5 pertama:** bob pelan ±6px dan head tilt ±1°
-  yang masih ada di draf itu DIHAPUS TOTAL. Karakter diam total kecuali
-  (a), (b), (c) di bawah.
+- `tsc --noEmit`: 0 error.
+- Aturan "maks 6 frame tanpa perubahan visual": probe 1 = **0 frame
+  statis beruntun**; probe 2 = **maks 3 frame** (1 frame di f819).
+  Sebelum perbaikan M5b, probe 2 punya run statis 18 frame (f783–798,
+  fase lega FIG.04) — diperbaiki dengan sheen + glow pulse pada pill.
+- Contact sheet 2fps (probe 1) diperiksa visual: tidak ada black frame,
+  tidak ada teks terpotong, transisi beat bersih.
+- Stills diperiksa di 6 frame kunci (f30/120/300/700/1100/1450):
+  karakter Wildan tampil benar di semua beat, underline + dot headline
+  terlihat, sheen kartu terlihat, huruf kode pop satu-satu.
+- Catatan jujur: 0% TIDAK tercapai dan TIDAK diklaim. Frame statis +
+  beat 7–12 detik membuat 0% mustahil tanpa gerakan kamera — persis
+  yang Mas tolak di v4. Yang diperbaiki: subjek utama tidak pernah
+  diam — center-crop kini sama hidupnya (bahkan lebih hidup, mean_diff
+  center > full) dari full-frame, jadi metrik tidak lagi "dicurangi"
+  latar.
 
-**Aturan mulut (M1–M5):**
-- **M1 — 2 bentuk saja:** tertutup (garis datar) dan terbuka (oval
-  kecil "o"). Tidak ada bentuk ketiga, tidak ada lip-sync per kata.
-- **M2 — Interval swap generik:** siklus 36 frame — terbuka 14 frame,
-  tertutup 22 frame (ganti tiap ~15–20 frame). Tidak sinkron dengan
-  kata narasi; swap boleh terjadi di dalam satu beat yang sama.
-  Hard swap (opacity 0/1, tanpa fade) — seperti referensi yang menukar
-  bentuk, bukan morph.
-- **M3 — Fase per kemunculan pose:** fase dihitung dari `enter` tiap
-  pose, jadi tiap pose memulai siklusnya sendiri.
-- **M4 — Pixel-identik (syarat mutlak):** saat swap, TIDAK BOLEH ada
-  lompatan/goyang gambar — hanya mulut yang berubah. Dipenuhi dengan
-  cara PATCH MULUT (bukan swap gambar utuh): varian "mulut terbuka"
-  hasil generate_image ternyata re-render penuh (bukan edit pixel-
-  identik): 11,5% piksel subjek berbeda >30 walau sudah di-align
-  dengan shift terbaik (dx=+2, dy=+4); swap utuh akan membuat seluruh
-  karakter berkedip. Maka dari varian terbuka diambil hanya patch
-  150×110 px di sekitar mulut (feather smoothstep 14px), ditempel ke
-  gambar pose tertutup aslinya. Hasil `<pose>-open.png` = gambar pose
-  asli yang HANYA mulutnya berubah (diff >30 = 0 px di luar patch,
-  terverifikasi; crop wajah dicek visual, tanpa jahitan). Yang dipakai
-  di video adalah crop patch `<pose>-mouth.png` dari gambar itu
-  (alpha dipaksa 255 di mana wajah opaque, 0 di luar) yang ditumpuk
-  tepat di atas area mulut — menumpuk dua gambar utuh membuat piksel
-  tepi semi-transparan (ujung spike rambut) ter-blend ganda dan
-  berkedip halus saat swap (terukur 55 px di luar mulut berubah >25
-  saat swap f58→f59; setelah patch: 0 px di luar zona mulut).
-  - crossed-open: centroid mulut (331,567), diff 4114 px
-  - wave-open: centroid mulut (297,572), diff 4084 px
-  - shrug-open: centroid mulut (317,572), diff 3565 px
-  - point-open: centroid mulut (318,556), diff 5249 px
-  - thumbsup-open: centroid mulut (332,538), diff 4337 px
-  - chest-open: centroid mulut (327,549), diff 2823 px
-  (diff = jumlah px berbeda >30 antara `<pose>-open.png` dan pose
-  asli — semuanya di dalam patch box 150×110, 0 px di luar.)
-- **M5 — Pose yang dapat mulut bergerak:** KEENAM pose — crossed,
-  wave, shrug, point, thumbsup, chest. Thumbsup & chest dilengkapi
-  2026-12-09 dari varian terbuka baru (poses-open/), metode patch yang
-  sama persis (centroid di atas; shift alignment hasil pencarian
-  mean-diff jendela mulut: thumbsup (1,2), chest (5,9) — tiap varian
-  re-render bergeser sedikit berbeda). Tidak ada lagi pose tanpa mulut
-  bergerak; `stand` adalah alias chest.
+## 4. Yang berubah vs v5 per scene
 
-**Aturan slide (S1–S2):**
-- **S1 — Slide masuk:** geser naik 48px + fade-in, 12 frame, EZ.amOut,
-  di awal tiap beat (dan di awal pose baru setelah crossfade).
-- **S2 — Slide keluar:** geser turun 48px + fade-out, 10 frame
-  terakhir sebelum hard cut (exitAt = akhir beat). Keluarnya di dalam
-  beat lama, lalu hard cut ke beat berikutnya.
+- **FIG.01 (0–210):** karakter wave→crossed (Wildan baru, 784px);
+  stamp "WAITING LIST?" masuk back.out(1.7); pill + bubble breathe;
+  headline underline + dot; exit whip di f198–210.
+- **FIG.02 (210–450):** baris checklist overlap 70% (40/48/56/64);
+  kartu sheen sweep; diagram tracer; bubble breathe.
+- **FIG.03 (450–660):** sama seperti FIG.02 (baris overlap, sheen,
+  tracer, underline).
+- **FIG.04 (660–870):** morph error→sukses power3.inOut; pill sukses
+  elastic.out + sheen 60f + glow pulse; banner gold tetap; shake +
+  flash merah tetap di fase error; shrug→thumbsup.
+- **FIG.05 (870–1020):** baris 2 diperbaiki (M10); thumbsup Wildan.
+- **FIG.06 (1020–1200):** huruf kode L3LAXJ pop back.out(1.7)
+  satu-satu (stagger 9f); point Wildan menunjuk kanan.
+- **FIG.07A (1200–1380):** UC Browser, exit whip di f1368–1380.
+- **FIG.07B (1380–1560):** CTA + kode besar L3LAXJ, wave Wildan,
+  bubble "Yuk, daftar sekarang!".
 
-## 3. Aturan gerak berkode (Kinetic Mograph, di dalam batas referensi)
+## 5. Karakter Wildan — ringkas (detail di character-bible.md)
 
-1. **Kamera: TIDAK ADA.** Satu-satunya hal yang bergerak adalah elemen
-   di dalam frame statis. (Skill: overlapping kamera TIDAK diterapkan —
-   sengaja, karena referensi tidak pakai kamera.)
-2. **Overlapping ELEMEN (bukan kamera):** diagram mulai draw-in di
-   start+8 selagi kata headline masih pop (overlap ~10–18 frame);
-   baris checklist masuk staggered (delay 40/52/64/76) selagi diagram
-   masih draw-in; elemen beat berikutnya TIDAK pre-roll (hard cut).
-3. **Kurva EZ:** amOut (pop kata, kartu, pill, huruf kode), amTail
-   (tidak dipakai lagi untuk kamera — hanya anticipation kecil di Pop),
-   amSym (morph error→sukses 14 frame). TIDAK ADA spring untuk gerakan
-   karakter (v4 pakai spring squash-stretch — dihapus).
-4. **3 fase per elemen:** Masuk (pop/draw-in 12–20 frame, slide
-   karakter 12 frame) → Hidup (mulut buka-tutup, diagram breathe,
-   glow headline, BeatRule menggambar) → Keluar (slide karakter 10
-   frame + hard cut antar beat).
-5. **BeatRule (garis progres figure teknis):** garis cream tipis yang
-   digambar kiri→kanan sepanjang beat (start+30 → end-10) dengan titik
-   emas menyala di ujungnya. Satu-satunya gerakan kontinu di area tengah
-   — menjaga frame tetap hidup tanpa menggerakkan kamera/latar.
-6. **Ganti pose = crossfade 6 frame**, bukan pop/slide. Pose berubah
-   hanya di momen narasi (FIG.01 f45, FIG.04 f765). Slide masuk pose
-   baru mengikuti crossfade (enter = swapAt).
-7. **Anti black flash:** tidak ada crossfade antar beat (hard cut),
-   tidak ada opacity ganda; morph FIG.04 hanya di dalam satu beat.
-
-## 4. Hasil QA (bukti, bukan klaim)
-
-- `npx tsc --noEmit`: **bersih, exit 0**.
-- **Stills dicek visual (13 frame):** f30, f100, f180, f300, f315, f350,
-  f400, f550, f700, f800, f950, f1100, f1300, f1450, f1500 — tidak ada
-  teks terpotong, tidak ada black flash, karakter 3D rapi di atas navy,
-  FIG/headline/diagram/kartu/bubble semua terlihat.
-- **Background statis terverifikasi piksel:** band y0–48 dan corner
-  kanan-atas identik (maxdiff 0) antara f300 dan f315.
-- **Hard cut terverifikasi:** f209→f210 mean luminance 45.7→27.4
-  (bukan frame hitam).
-- **Contact sheet 2 fps** (probe 0–450): tidak ada tile kosong/mati,
-  pergantian FIG.01→FIG.02 bersih, pose wave→crossed terlihat.
-- **Metrik** (`metrics --fps 10 --center 0.5`, probe 540×960) —
-  SETELAH koreksi mulut (bob dihapus, slide + mulut ditambah):
-  - Probe 1 (f0–450): FULL mean_diff 0.975, **near_static 51.68%**;
-    CENTER mean_diff 1.816, **near_static 67.11%**.
-  - Probe 2 (f660–1020): FULL mean_diff 1.123, **near_static 42.86%**;
-    CENTER mean_diff 1.669, **near_static 53.78%**.
-  - (Sebelumnya, draf dengan bob: probe 1 FULL 51.01% / CENTER
-    65.10%; probe 2 FULL 47.06% / CENTER 52.94% — praktis sama:
-    mulut hanya ~200 px di skala 160px, bob ±6px juga sub-piksel.)
-  - **JUJUR: standar 0% skill TIDAK tercapai — dan itu konsekuensi
-    langsung dari frame statis referensi.** Metrik mengukur di downscale
-    160×160: bob ±6px, diagram breathe, dan BeatRule nyaris tidak
-    terlihat di skala itu (sub-piksel). Satu-satunya cara mencapai 0%
-    adalah gerakan kamera — persis yang v4 lakukan dan Bos tolak
-    ("ga nyambung"). Beat referensi sendiri hanya 2–3 detik (elemen
-    baru terus masuk); beat kita 7–12 detik karena narasi 52 detik
-    sudah tetap, jadi paruh kedua tiap beat memang tenang seperti
-    referensi di antara pergantian beat. BeatRule + mulut buka-tutup +
-    breathe menjaga frame tetap hidup di resolusi penuh (terlihat di
-    contact sheet dan probe 540p), walau metrik 160px tidak menangkapnya.
-- **Verifikasi mulut (baru, koreksi 2026-12-09):**
-  - Swap boundary f58→f59 (crossed, mulut terbuka→tertutup): diff
-    **213 px, SEMUANYA di zona mulut, 0 px di luar zona mulut**
-    (still 540×960, threshold >25). Sebelum perbaikan patch: 55 px
-    di luar mulut (ujung spike rambut — double-blend alpha parsial
-    karena dua gambar utuh ditumpuk); setelah patch mulut: 0 px.
-  - Sama-sama terbuka f58 vs f81 (23 frame berjarak): **0 px diff**
-    di kotak karakter — TIDAK ADA bob/tilt/goyang, pixel-identik.
-  - Crop wajah dicek visual: mulut oval "o" bersih tanpa jahitan di
-    keempat pose (crossed, wave, shrug, point); mata/alis/rambut
-    identik antara terbuka dan tertutup.
-  - **Thumbsup & chest (baru 2026-12-09, metode patch yang sama):**
-    swap boundary f883→f884 (thumbsup): **294 px, SEMUANYA di zona
-    mulut, 0 px di luar zona mulut** di kotak karakter; f223→f224
-    (chest): **153 px, semuanya di zona mulut, 0 px di luar**.
-    Sama-sama terbuka f910 vs f946 (thumbsup) dan f250 vs f286
-    (chest): **0 px diff** di kotak karakter — pixel-identik, tidak
-    ada bob/tilt/goyang. Crop wajah dicek visual: mulut oval "o"
-    bersih tanpa jahitan di kedua pose; mata/alis/rambut identik
-    antara terbuka dan tertutup.
-  - Slide masuk terverifikasi di f215 (FIG.02, karakter naik + fade
-    5/12 jalan); slide keluar di f445 (5 frame sebelum hard cut,
-    karakter turun + fade ~50%).
-
-## 5. Bug yang ditemukan & diperbaiki saat QA
-
-- **Speech bubble TIDAK MUNCUL (f800, f1450):** bubble dibungkus `Pop`
-  yang memakai `transform` — transform membuat Pop jadi containing
-  block sehingga bubble absolute jatuh di luar layar (y ~2230).
-  Perbaikan: `SpeechBubble` fade-in pakai opacity saja, tanpa wrapper
-  ber-transform. Terverifikasi muncul di f180, f800, f1500.
-- **Kode FIG.07B baru lengkap di f1483:** stagger huruf + CTA
-  dirapatkan (delayBase 44→34, CTA 110/130→90/110) supaya kode penuh
-  terlihat ~77 frame sebelum akhir.
-- **Swap mulut mengedipkan tepi rambut (f58→f59):** overlay gambar
-  utuh `<pose>-open.png` membuat piksel tepi semi-transparan (ujung
-  spike rambut, telinga — alpha parsial mask rembg) ter-blend ganda:
-  55 px di luar mulut berubah >25 saat swap. Perbaikan: yang
-  ditumpuk hanya PATCH mulut 150×110 (`<pose>-mouth.png`, alpha
-  dipaksa 255 di mana wajah opaque / 0 di luar) tepat di atas area
-  mulut. Terverifikasi: 0 px di luar zona mulut saat swap.
-  (Jebakan saat membuat patch: alpha interior rembg = 254, bukan
-  255 — mask awal `alpha==255` hampir mengosongkan patch; dipakai
-  threshold >200.)
-- **rembg OOM 3× (Des 2026):** `rembg` u2netp di VM ini mati OOM
-  (cgroup 6 GB) — bahkan untuk 1 gambar 640×1280. Solusi: varian
-  mulut-terbuka TIDAK di-rembg sama sekali; patch mulut ditempel ke
-  gambar pose asli yang mask-nya sudah bersih, jadi tidak butuh
-  rembg untuk varian baru.
-
-## 6. Kekurangan yang tersisa (jujur)
-
-- Mulut bergerak (2 bentuk, swap generik) di KEENAM pose, TAPI
-  **tanpa lip-sync per kata dan tanpa kedipan** — sama seperti
-  referensi.
-- Metrik near_static ~47–65% (lihat §4) — tenang di paruh kedua tiap
-  beat, sesuai bahasa referensi, bukan bug.
-- Kualitas gerak penuh 52 detik baru bisa dinilai setelah render
-  GitHub Actions + menonton MP4-nya.
-- Pinggiran tipis terang di ujung spike rambut (artefak mask u2netp),
-  terbaca sebagai rim light.
-- FIG.05 baris checklist kedua membungkus 2 baris (tick agak naik) —
-  kosmetik, tidak diperbaiki.
+Kartun 2D datar, hoodie biru, alis tebal miring ke bawah/dalam, mata
+kiri lebar / mata kanan setengah terpejam, rambut hitam pendek rapi.
+6 pose + patch mulut per pose. Centroid mulut terukur (detektor blob
+gelap — BUKAN mean diff seluruh wajah, yang pernah salah mendarat di
+dagu/leher/hoodie dan sudah diperbaiki): crossed (322,358), wave
+(329,356), chest (320,353), shrug (320,355), thumbsup (319,357),
+point (288,349). Patch (x0,y0): crossed (247,303), wave (254,301),
+chest (245,298), shrug (245,300), thumbsup (244,302), point (213,294).
+swap_inside 1218–1768 px, swap_outside 0 px untuk semua pose.
+Background dihapus flood-fill (latar render abu-abu seragam #E8E8E8) —
+rembg OOM di VM 6GB, jadi tidak dipakai.
