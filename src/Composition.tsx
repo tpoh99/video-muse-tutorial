@@ -19,7 +19,7 @@ const DUR = 1560;
 const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 
 // ---------------------------------------------------------------------------
-// v6 — CLAUDE-LEVEL (bukan animasi biasa). Perintah Mas 2026-12-09 08:35:
+// v7 — CLAUDE-LEVEL (bukan animasi biasa). Perintah Mas 2026-12-09 08:35:
 // v5 "animasi biasa aja ga seperti claude" / "acak adut". v6 memakai
 // skill kinetic-mograph-master (Claude Thought playbook + keyframe
 // overlapping physics), GSAP easings, dan motion-graphic-by-dmvtkn
@@ -58,7 +58,7 @@ const HEADLINE_FONT = "'Anton', 'Arial Narrow', Arial, sans-serif";
 //   - Background navy blueprint #0A1E3A + grid samar 48px/240px.
 //   - Struktur beat FIG. 01-07, headline Anton raksasa, label cream,
 //     banner gold "JANGAN CLOSE!", diagram garis tipis, kartu checklist.
-//   - Naskah & voiceover SAMA seperti v5 (kode L3LAXJ).
+//   - Naskah SAMA seperti v5/v6 (kode L3LAXJ); voiceover BARU v7: cowok (Helio).
 //   - Karakter: mulut 2 bentuk, mata tidak berkedip, kepala/badan diam,
 //     slide masuk/keluar + ganti pose antar beat saja.
 // ---------------------------------------------------------------------------
@@ -648,6 +648,7 @@ function CodeLetters({
 
 // ---------------------------------------------------------------------------
 // FIG.01 — Hook (0–210): wave (salam) -> crossed (skeptis, lengan
+//   disilangkan) — v7: pose SAMPING/3-4, bukan depan.
 // disilangkan seperti karakter referensi saat menyatakan mitos).
 // Headline "SUSAH DAFTAR / MUSE AI?" + stamp WAITING LIST + pill solusi.
 // ---------------------------------------------------------------------------

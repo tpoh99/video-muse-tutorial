@@ -2,8 +2,10 @@ import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { EZ } from "./mograph_kit";
 
 // ---------------------------------------------------------------------------
-// Karakter narator v6 — KARAKTER WILDAN (ganti karakter 3D v5 yang dibuang
-// Mas 2026-12-09 08:40 WIB: "Samain persis karakter Wildan").
+// Karakter narator v7 — KARAKTER WILDAN SAMPING / 3-4 PROFILE.
+// Perintah Mas 2026-12-09 12:03 WIB: "jangan menghadap depan" —
+// pose v6 (front-facing) DIBUANG, diganti pose samping/3-4 menghadap
+// kanan, semirip mungkin 1:1 dengan referensi Wildan.
 //
 // Karakter baru (lihat character/character-bible-wildan.md):
 // kartun 2D datar, hoodie biru, alis tebal miring ke bawah/dalam, mata
@@ -24,12 +26,13 @@ import { EZ } from "./mograph_kit";
 // dan dicek visual: swap menampilkan oval "o" bersih, 0 px berubah di
 // luar patch — terverifikasi per pose, script:
 // character/make_mouth_patches.py).
-//   - crossed:  centroid (322,358) patch (247,303) swap_in 1768 px
-//   - wave:     centroid (329,356) patch (254,301) swap_in 1602 px
-//   - chest:    centroid (320,353) patch (245,298) swap_in 1218 px
-//   - shrug:    centroid (320,355) patch (245,300) swap_in 1228 px
-//   - thumbsup: centroid (319,357) patch (244,302) swap_in 1663 px
-//   - point:    centroid (288,349) patch (213,294) swap_in 1702 px
+// v7 (SIDE / 3-4 PROFILE — bukan menghadap depan):
+//   - crossed:  centroid (376,373) patch (301,318) swap_in 931 px
+//   - wave:     centroid (366,367) patch (291,312) swap_in 856 px
+//   - chest:    centroid (418,365) patch (343,310) swap_in 933 px
+//   - shrug:    centroid (381,371) patch (306,316) swap_in 722 px
+//   - thumbsup: centroid (369,364) patch (294,309) swap_in 811 px
+//   - point:    centroid (365,368) patch (290,313) swap_in 967 px
 //   swap_outside_px = 0 untuk semua pose.
 // Pose (PNG transparan 640x1280, background dihapus flood-fill karena
 // latar render abu-abu seragam #E8E8E8 — rembg OOM di VM 6GB):
@@ -58,12 +61,12 @@ const POSE_FILES = {
 const MOUTH_PATCHES: Partial<
   Record<keyof typeof POSE_FILES, { src: string; x0: number; y0: number }>
 > = {
-  crossed: { src: "poses/crossed-mouth.png", x0: 247, y0: 303 },
-  wave: { src: "poses/wave-mouth.png", x0: 254, y0: 301 },
-  shrug: { src: "poses/shrug-mouth.png", x0: 245, y0: 300 },
-  point: { src: "poses/point-mouth.png", x0: 213, y0: 294 },
-  thumbsup: { src: "poses/thumbsup-mouth.png", x0: 244, y0: 302 },
-  chest: { src: "poses/chest-mouth.png", x0: 245, y0: 298 },
+  crossed: { src: "poses/crossed-mouth.png", x0: 301, y0: 318 },
+  wave: { src: "poses/wave-mouth.png", x0: 291, y0: 312 },
+  shrug: { src: "poses/shrug-mouth.png", x0: 306, y0: 316 },
+  point: { src: "poses/point-mouth.png", x0: 290, y0: 313 },
+  thumbsup: { src: "poses/thumbsup-mouth.png", x0: 294, y0: 309 },
+  chest: { src: "poses/chest-mouth.png", x0: 343, y0: 310 },
 };
 const PATCH_W = 150;
 const PATCH_H = 110;
