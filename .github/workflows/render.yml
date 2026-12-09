@@ -1,16 +1,16 @@
-name: Render Tutorial Muse v6
+name: Render Tutorial Muse v7
 
 # Render di GitHub Actions (runner gratis 2 vCPU / 7 GB RAM),
 # supaya tidak membebani VM Muse yang cuma 1,5 CPU shared.
 # Cara pakai: buka tab Actions di GitHub -> pilih workflow ini -> Run workflow.
-# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v6.
+# Hasil MP4 ada di Artifacts (retention 7 hari), nama: tutorial-muse-v7.
 on:
   workflow_dispatch:
     inputs:
       output_name:
         description: "Nama file MP4 hasil render"
         required: false
-        default: "tutorial-daftar-muse-ai-L3LAXJ-v6.mp4"
+        default: "tutorial-daftar-muse-ai-L3LAXJ-v7.mp4"
         type: string
 
 permissions:
@@ -37,13 +37,14 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Decode voiceover
-        # voiceover.mp3 disimpan sebagai base64 text di repo,
-        # dipecah jadi chunk ~100 KB (public/voiceover.mp3.b64.part*)
-        # karena satu file 1,08 MB terlalu besar untuk di-push
-        # lewat GitHub MCP, dan file binary tidak bisa di-push.
-        # Gabungkan dulu, baru di-decode sebelum render.
+        # voiceover.mp3 v7 (cowok Helio) disimpan sebagai base64 text,
+        # dipecah jadi 10 chunk ~100 KB (public/voiceover.mp3.b64.part00
+        # … part09). PENTING: gabungkan HANYA part00-09 secara eksplisit,
+        # JANGAN glob part* — repo masih berisi part10 sisa voiceover v3/v6
+        # (lebih besar, 11 chunk); glob akan menempelkan part10 basi dan
+        # merusak decode. Setelah decode, hapus semua part*.
         run: |
-          cat public/voiceover.mp3.b64.part* > public/voiceover.mp3.b64
+          cat public/voiceover.mp3.b64.part00 public/voiceover.mp3.b64.part01 public/voiceover.mp3.b64.part02 public/voiceover.mp3.b64.part03 public/voiceover.mp3.b64.part04 public/voiceover.mp3.b64.part05 public/voiceover.mp3.b64.part06 public/voiceover.mp3.b64.part07 public/voiceover.mp3.b64.part08 public/voiceover.mp3.b64.part09 > public/voiceover.mp3.b64
           base64 -d public/voiceover.mp3.b64 > public/voiceover.mp3
           rm public/voiceover.mp3.b64*
           ls -lh public/voiceover.mp3
@@ -64,7 +65,7 @@ jobs:
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tutorial-muse-v6
+          name: tutorial-muse-v7
           path: out/${{ inputs.output_name }}
           retention-days: 7
           if-no-files-found: error
